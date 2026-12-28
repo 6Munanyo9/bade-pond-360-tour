@@ -599,6 +599,22 @@
     .hotspot-marker:hover {
       transform: translate(-50%, -50%) scale(1.03);
       border-color: var(--accent);
+      z-index: 4;
+    }
+    .hotspot-marker.is-focused {
+      border-color: var(--accent);
+      background: var(--accent);
+      z-index: 6;
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+    .hotspot-marker.is-focused .hs-reticle {
+      background: var(--primary);
+      color: var(--paper);
+      border-right-color: rgba(246, 244, 239, 0.35);
+    }
+    .hotspot-marker.is-focused .hs-label {
+      color: var(--paper);
+      font-weight: 700;
     }
 
     .hs-reticle {
@@ -892,8 +908,17 @@
       display: grid;
       grid-template-columns: 36px 1fr;
       gap: 14px;
-      padding: 16px 0;
+      padding: 16px 12px;
+      margin: 0 -12px;
       border-bottom: 1px solid var(--rule);
+      border-left: 2px solid transparent;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .eco-item:hover { background: var(--paper-hover); }
+    .eco-item.is-focused {
+      background: var(--paper-hover);
+      border-left-color: var(--accent);
     }
     .eco-num {
       font-family: var(--font-serif);
@@ -914,6 +939,44 @@
       line-height: 1.78;
     }
 
+    .item-target-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--rule);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .item-target-tag {
+      color: var(--primary);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+    .item-target-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .item-focus-btn {
+      padding: 3px 9px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      background: var(--paper);
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .item-focus-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--paper);
+    }
+
     .art-source {
       font-size: 14px;
       letter-spacing: 0.12em;
@@ -927,9 +990,18 @@
       display: grid;
       grid-template-columns: 122px 1fr;
       gap: 18px;
-      padding: 18px 0;
+      padding: 18px 12px;
+      margin: 0 -12px;
       border-bottom: 1px solid var(--rule);
+      border-left: 2px solid transparent;
       align-items: baseline;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .art-entry:hover { background: var(--paper-hover); }
+    .art-entry.is-focused {
+      background: var(--paper-hover);
+      border-left-color: var(--accent);
     }
     .art-term {
       font-family: var(--font-serif);
@@ -1346,6 +1418,7 @@
       </div>
       <div class="tour-controls">
         <button class="tour-ctrl-btn" id="btn-toggle-drawer">生態與藝術解析</button>
+        <button class="tour-ctrl-btn" id="btn-toggle-sfx">環境音：關</button>
         <button class="tour-ctrl-btn" id="btn-reset-view">重設視角</button>
         <button class="tour-ctrl-btn" data-nav="cover">封面</button>
         <button class="tour-ctrl-btn" data-nav="overview">場域總覽</button>
@@ -1456,27 +1529,30 @@
           name: '公園入口・圓形廣場',
           zone: '由都市步入綠意的緩衝起點',
           imgKey: 'plaza',
+          envSound: 'breeze',
           summary: '同心圓鋪面匯聚人潮並銜接湖岸軸線，建立埤塘與綠地共生的第一印象。',
           initialYaw: 0,
           initialPitch: 2,
           minPitch: -45,
           maxPitch: 60,
-          ecoIntro: '入口廣場作為都市道路與自然水域之間的過渡緩衝帶，兼顧人流集散與周邊植栽透水機能。',
+          ecoIntro: '入口廣場作為都市道路與自然水域之間的過渡緩衝帶，點擊下方任一項目可自動對準畫面中的實際設施或植栽。',
           ecology: [
-            { title: '既有喬木保留與微氣候調節', desc: '廣場兩側保留茂密喬木群，以自然樹蔭緩衝硬質鋪面的蓄熱，降低入口處熱島效應。' },
-            { title: '綠帶緩衝與雨水入滲', desc: '廣場邊緣配置連續草坡與低矮灌木帶，能攔截並分流鋪面地表逕流，減少雨水直接衝擊排水系統。' },
-            { title: '人車分流與低干擾導引', desc: '將集散空間集中於外圍入口處，引導遊客沿既定軸線進入水岸，避免任意踩踏周邊草地與棲地。' },
-            { title: '生態教育起點配置', desc: '透過開闊視線遠望主埤塘，讓民眾在入園初期即建立「埤塘水文與綠地共生」的場域認知。' }
+            { title: '既有喬木保留與微氣候調節', targetName: '廣場兩側保留喬木林蔭', yaw: -42, pitch: 8, fov: 64, sound: 'breeze', desc: '廣場兩側保留茂密喬木群，以自然樹蔭緩衝硬質鋪面的蓄熱，降低入口處熱島效應。' },
+            { title: '綠帶緩衝與雨水入滲', targetName: '廣場邊緣草坡與低矮綠籬', yaw: 52, pitch: -10, fov: 64, sound: 'breeze', desc: '廣場邊緣配置連續草坡與低矮灌木帶，能攔截並分流鋪面地表逕流，減少雨水直接衝擊排水系統。' },
+            { title: '人車分流與低干擾導引', targetName: '中央圓形集散廣場鋪面', yaw: 0, pitch: -24, fov: 62, sound: 'breeze', desc: '將集散空間集中於外圍入口處，引導遊客沿既定軸線進入水岸，避免任意踩踏周邊草地與棲地。' },
+            { title: '生態教育起點配置', targetName: '正前方湖岸木平台視線軸線', yaw: 2, pitch: -2, fov: 56, sound: 'water', desc: '透過開闊視線遠望主埤塘，讓民眾在入園初期即建立「埤塘水文與綠地共生」的場域認知。' }
           ],
           art: [
-            { term: 'Shape', sub: '形狀與同心圓', copy: '地面以深褐、暖黃與灰石構成同心圓幾何圖騰，形成明確的視覺凝聚中心，並引導人群自然停駐與轉向。' },
-            { term: 'Line', sub: '視線導引線', copy: '兩側樹列與緣石構成收斂透視線，將視線由開闊廣場直線推送至遠方湖岸木平台與逆光水面。' },
-            { term: 'Value', sub: '明暗對比', copy: '前景濃密樹蔭呈現較低明度，遠端湖面與天空則為高明度亮區，營造由暗入明的空間縱深與開闊感。' },
-            { term: 'Balance', sub: '空間平衡', copy: '左側緩坡林蔭與右側矮牆綠籬在量體上形成非對稱平衡，使入口空間既開放又不失包覆感。' }
+            { term: 'Shape', sub: '形狀與同心圓', targetName: '地面同心圓幾何圖騰鋪面', yaw: 0, pitch: -24, fov: 62, sound: 'breeze', copy: '地面以深褐、暖黃與灰石色構成同心圓幾何圖騰有點像原住民風的感覺，形成明確的視覺感，可以清楚的引導人群自然停駐與方向。' },
+            { term: 'Line', sub: '視線導引線', targetName: '廣場兩側樹列與緣石軸線', yaw: 2, pitch: -2, fov: 58, sound: 'water', copy: '在廣場兩側的樹木與緣石構成收斂透視線，將視線由開闊廣場直線推送至遠方湖岸木平台與透光明亮的水面。' },
+            { term: 'Value', sub: '明暗對比', targetName: '前景濃蔭與遠方逆光水面', yaw: -16, pitch: 4, fov: 64, sound: 'breeze', copy: '前景濃密樹蔭呈現較暗的感覺，遠端湖面與天空透過陽光看起來視覺很明亮，營造由暗入明的空間與開闊感。' },
+            { term: 'Balance', sub: '空間平衡', targetName: '左側緩坡林蔭 × 右側矮牆綠籬', yaw: 28, pitch: -4, fov: 68, sound: 'breeze', copy: '左側緩坡林蔭與右側矮牆綠籬在視覺上形成非對稱平衡，使入口空間看起來開放又有一種包覆感。' }
           ],
           hotspots: [
-            { type: 'ecology', yaw: 30, pitch: 2, label: '生態工程｜綠帶與遮蔭緩衝', tab: 'ecology' },
-            { type: 'art', yaw: -24, pitch: -10, label: '藝術構成｜同心圓與透視軸線', tab: 'art' },
+            { type: 'ecology', yaw: -42, pitch: 8, label: '生｜廣場兩側保留喬木', tab: 'ecology', itemIdx: 0, sound: 'breeze' },
+            { type: 'ecology', yaw: 52, pitch: -10, label: '生｜邊緣草坡與綠籬帶', tab: 'ecology', itemIdx: 1, sound: 'breeze' },
+            { type: 'art', yaw: 0, pitch: -24, label: '藝｜同心圓幾何圖騰鋪面', tab: 'art', itemIdx: 0, sound: 'breeze' },
+            { type: 'art', yaw: -18, pitch: 4, label: '藝｜前景樹蔭與亮水面', tab: 'art', itemIdx: 2, sound: 'water' },
             { type: 'nav', yaw: 2, pitch: -3, label: '02 深入｜前往林蔭指標步道', target: 1 }
           ]
         },
@@ -1487,25 +1563,28 @@
           name: '林蔭指標步道・動線樞紐',
           zone: '森之散步道與低衝擊鋪面',
           imgKey: 'junction',
+          envSound: 'birds',
           summary: '透水石板與架高木棧道交會於老樹林下，分流人行並串聯各生態區域。',
           initialYaw: 6,
           initialPitch: 2,
           minPitch: -45,
           maxPitch: 60,
-          ecoIntro: '以多樣化鋪面與草坡地形分流人行活動，保留大面積透水草地與老樹根系生長空間。',
+          ecoIntro: '以多樣化鋪面與草坡地形分流人行活動，點擊下方項目可對準透水石板、架高木棧道與周邊老樹。',
           ecology: [
-            { title: '透水石板縫隙設計', desc: '中央石板步道保留寬裕草縫，讓雨水能直接滲透至土壤層，有效減緩地表逕流並涵養地下水。' },
-            { title: '架高木棧道保護根系', desc: '左右兩側採架高木棧道跨越緩坡，避免行人直接壓實表土，保護喬木淺層根系與底棲昆蟲空間。' },
-            { title: '複層植栽微棲地', desc: '上層高大落葉喬木搭配下層草坡，形成多層次遮蔭與微氣候，提供鳥類停棲與昆蟲活動環境。' }
+            { title: '透水石板縫隙設計', targetName: '中央透水石板步道與草縫', yaw: 8, pitch: -24, fov: 60, sound: 'breeze', desc: '中央石板步道保留寬裕草縫，讓雨水能直接滲透至土壤層，有效減緩地表逕流並涵養地下水。' },
+            { title: '架高木棧道保護根系', targetName: '左側架高木棧道構造', yaw: -68, pitch: -16, fov: 62, sound: 'breeze', desc: '左右兩側採架高木棧道跨越緩坡，避免行人直接壓實表土，保護喬木淺層根系與底棲昆蟲空間。' },
+            { title: '複層植栽微棲地', targetName: '上層落葉喬木與下層草坡', yaw: 24, pitch: 12, fov: 64, sound: 'birds', desc: '上層高大落葉喬木搭配下層草坡，形成多層次遮蔭與微氣候，提供鳥類停棲與昆蟲活動環境。' }
           ],
           art: [
-            { term: 'Line', sub: '線條韻律', copy: '弧形伸展的樹枝與地面一階階往前延伸的石板形成自然曲線與節奏感，引領視線直達正前方的高架涼亭。' },
-            { term: 'Texture', sub: '材質對比', copy: '粗糙洗石板、溫潤木棧道與柔軟草皮三種質感並置，使單純的行進空間具備豐富的觸覺與視覺層次。' },
-            { term: 'Harmony', sub: '和諧統一', copy: '深褐木造指標牌與遠方涼亭採相近大地色系，融入綠蔭背景而不突兀，展現人工設施與自然的和諧。' }
+            { term: 'Line', sub: '線條韻律', targetName: '弧形伸展樹枝與階梯狀石板', yaw: 2, pitch: 6, fov: 60, sound: 'birds', copy: '多種形狀伸展的樹枝與地面一階階往前延伸的石板形成自然曲線，讓我們的視線直達正前方的高架涼亭。' },
+            { term: 'Texture', sub: '材質對比', targetName: '洗石板 × 木棧道 × 草皮三種材質', yaw: -24, pitch: -18, fov: 64, sound: 'breeze', copy: '粗糙洗石板、溫潤木棧道與柔軟草皮三種質感處在同一個空間，使單純的空間具備豐富的觸覺與視覺層次，令人賞心悅目。' },
+            { term: 'Harmony', sub: '和諧統一', targetName: '深褐木造指標牌與遠方涼亭', yaw: 58, pitch: 2, fov: 56, sound: 'birds', copy: '深褐木色的標示牌與遠方涼亭採相近大地色系，融入綠意盎然的背景而不突兀，展現出人工設施與自然的和諧。' }
           ],
           hotspots: [
-            { type: 'ecology', yaw: -22, pitch: -8, label: '生態工程｜透水石板與架高木棧', tab: 'ecology' },
-            { type: 'art', yaw: 24, pitch: 10, label: '藝術構成｜樹冠曲線與材質層次', tab: 'art' },
+            { type: 'ecology', yaw: 8, pitch: -24, label: '生｜中央透水石板縫隙', tab: 'ecology', itemIdx: 0, sound: 'breeze' },
+            { type: 'ecology', yaw: -68, pitch: -16, label: '生｜架高木棧道（護根）', tab: 'ecology', itemIdx: 1, sound: 'breeze' },
+            { type: 'art', yaw: 24, pitch: 12, label: '藝｜伸展樹枝曲線韻律', tab: 'art', itemIdx: 0, sound: 'birds' },
+            { type: 'art', yaw: 58, pitch: 2, label: '藝｜大地色木造指標牌', tab: 'art', itemIdx: 2, sound: 'birds' },
             { type: 'nav', yaw: -62, pitch: -2, label: '03 近觀｜前往生態池・木棧橋', target: 2 },
             { type: 'nav', yaw: 4, pitch: 2, label: '捷徑 07｜直達高架涼亭', target: 6 }
           ]
@@ -1517,29 +1596,32 @@
           name: '生態池・木棧橋',
           zone: '微尺度水域淨化與棲地營造',
           imgKey: 'ecopond',
+          envSound: 'water',
           summary: '架高弧形木棧橋跨越靜謐生態小池，近距離觀察水生植物、淨水循環與木質美學。',
           initialYaw: -14,
           initialPitch: -2,
           minPitch: -45,
           maxPitch: 60,
-          ecoIntro: '承襲簡報「場景詳細介紹（二）：生態池」分析，本區結合水域淨化、架高棧道與自然棲地營造。',
+          ecoIntro: '承襲簡報「生態池」分析，點擊任一項目即可將畫面精準對準水生植栽浮框、架高弧形木棧橋與周圍喬木。',
           ecology: [
-            { title: '生態多樣性', desc: '生態池與蓮花水域提供水生植物生長環境，周圍喬木也能提供昆蟲、水鳥與兩棲生物棲息空間。' },
-            { title: '水資源利用', desc: '利用池塘作為水域景觀與蓄水調節空間，搭配雨水收集與自然循環，達到節約與涵養水資源的效果。' },
-            { title: '綠化與降溫', desc: '大量樹木與水生植物能提供遮蔭，並透過水面蒸發與植物蒸散作用降低周圍環境溫度。' },
-            { title: '減少環境破壞', desc: '利用架高木棧道與木橋讓遊客近距離欣賞水域與植物，大幅降低人為踩踏造成的生態干擾。' },
-            { title: '自然與人工環境共存', desc: '將木構橋面、護欄與周邊建築融入自然林蔭，減少過度開發所造成的景觀衝突。' },
-            { title: '生態維護', desc: '需定期清理水池中的垃圾與過多枯枝落葉，避免有機物堆積造成水質惡化及影響水生生物生存。' }
+            { title: '生態多樣性', targetName: '生態池水生植物與浮框水域', yaw: -6, pitch: -16, fov: 58, sound: 'water', desc: '生態池與蓮花水域提供水生植物生長環境，周圍喬木也能提供昆蟲、水鳥與兩棲生物棲息空間。' },
+            { title: '水資源利用', targetName: '中央蓄水生態池水道', yaw: 8, pitch: -10, fov: 60, sound: 'water', desc: '利用池塘作為水域景觀與蓄水調節空間，搭配雨水收集與自然循環，達到節約與涵養水資源的效果。' },
+            { title: '綠化與降溫', targetName: '岸邊濃密喬木樹冠與水面', yaw: -52, pitch: 14, fov: 64, sound: 'birds', desc: '大量樹木與水生植物能提供遮蔭，並透過水面蒸發與植物蒸散作用降低周圍環境溫度。' },
+            { title: '減少環境破壞', targetName: '架高弧形木棧橋橋面', yaw: -44, pitch: -18, fov: 62, sound: 'water', desc: '利用架高木棧道與木橋讓遊客近距離欣賞水域與植物，大幅降低人為踩踏造成的生態干擾。' },
+            { title: '自然與人工環境共存', targetName: '深褐木構護欄與周邊樹林', yaw: -24, pitch: -14, fov: 64, sound: 'birds', desc: '將木構橋面、護欄與周邊建築融入自然林蔭，減少過度開發所造成的景觀衝突。' },
+            { title: '生態維護', targetName: '生態池水面與池岸邊坡', yaw: -2, pitch: -18, fov: 58, sound: 'water', desc: '需定期清理水池中的垃圾與過多枯枝落葉，避免有機物堆積造成水質惡化及影響水生生物生存。' }
           ],
           art: [
-            { term: 'Color', sub: '色彩配置', copy: '木棧橋與園區建築以深咖啡色為主，周圍搭配綠色的樹冠、荷葉與自然水色，低彩度大地色系讓整體畫面更顯沉穩、舒服與和諧。' },
-            { term: 'Texture', sub: '視覺質感', copy: '橋面與欄杆採用木質材料，呈現溫暖自然的視覺質感；水面微紋、浮島植栽與周邊樹葉增添了景觀的豐富度。' },
-            { term: 'Harmony', sub: '藝術原則｜和諧', copy: '深咖啡色木構與水域植物的綠色互相搭配，沒有明顯的視覺衝突，展現出自然與人工並存的和諧感受。' },
-            { term: 'Balance', sub: '藝術原則｜平衡', copy: '中央水道向遠方延伸，左右兩側由木棧橋弧線與濃密樹林包夾，前後景形成空間上的穩定平衡，不顯單調或偏重。' }
+            { term: 'Color', sub: '色彩配置', targetName: '深褐木棧橋 × 綠色樹冠與水色', yaw: -24, pitch: -10, fov: 64, sound: 'water', copy: '木棧橋與園區建築以深咖啡色為主，周圍搭配綠色的樹冠、荷葉與自然水色，低色彩度大地色系讓整體畫面更顯沉穩、舒服與和諧，使人放鬆。' },
+            { term: 'Texture', sub: '視覺質感', targetName: '木質橋面欄杆與水面微紋', yaw: -44, pitch: -18, fov: 60, sound: 'water', copy: '橋面與欄杆採用木質材料，呈現溫暖自然的視覺質感；水面的波紋、浮島植栽與周邊樹葉增添了視覺上的豐富度。' },
+            { term: 'Harmony', sub: '藝術原則｜和諧', targetName: '深褐木結構與池岸綠植', yaw: 14, pitch: -6, fov: 62, sound: 'birds', copy: '深咖啡色的木質結構與水域植物的綠色互相搭配，不會產生明顯的視覺衝突，展現出自然與人工並存的和諧感受，有種異曲同工之妙的感覺。' },
+            { term: 'Balance', sub: '藝術原則｜平衡', targetName: '中央水道 × 左右木橋與樹林', yaw: -6, pitch: -6, fov: 68, sound: 'water', copy: '中央水道向遠方延伸，左右兩側由木棧橋弧線與濃密樹林包夾，前後景形成空間上的平衡，不會顯得單調也看起來不偏重。' }
           ],
           hotspots: [
-            { type: 'ecology', yaw: -6, pitch: -10, label: '生態工程｜水質淨化與棲地營造（6 項）', tab: 'ecology' },
-            { type: 'art', yaw: -46, pitch: 4, label: '藝術分析｜Color / Texture / 和諧 / 平衡', tab: 'art' },
+            { type: 'ecology', yaw: -6, pitch: -16, label: '生｜生態池水生植栽與浮框', tab: 'ecology', itemIdx: 0, sound: 'water' },
+            { type: 'ecology', yaw: -52, pitch: 14, label: '生｜岸邊喬木遮蔭降溫', tab: 'ecology', itemIdx: 2, sound: 'birds' },
+            { type: 'art', yaw: -44, pitch: -18, label: '藝｜弧形木棧橋木質質感', tab: 'art', itemIdx: 1, sound: 'water' },
+            { type: 'art', yaw: 10, pitch: -8, label: '藝｜中央延伸水道平衡構圖', tab: 'art', itemIdx: 3, sound: 'water' },
             { type: 'nav', yaw: -88, pitch: -3, label: '04 漫行｜前往環池步道', target: 3 },
             { type: 'nav', yaw: 34, pitch: -3, label: '返回 02｜林蔭指標步道', target: 1 }
           ]
@@ -1551,27 +1633,30 @@
           name: '環池步道・樹蔭分岔口',
           zone: '老樹固土護岸與光影走廊',
           imgKey: 'trail',
+          envSound: 'birds',
           summary: '沿老樹林蔭漫步至水岸分岔口，感受樹根固土機能與由暗入明的視線導引。',
           initialYaw: 4,
           initialPitch: 2,
           minPitch: -45,
           maxPitch: 60,
-          ecoIntro: '承襲簡報「場景詳細介紹（一）：環池步道」分析，重點呈現岸邊老樹與植被系統的五大生態工程機能。',
+          ecoIntro: '承襲簡報「環池步道」分析，點擊任一項目即可指向岸邊老樹根系、分岔石板步道與透亮湖面。',
           ecology: [
-            { title: '固定土壤、減少湖岸侵蝕', desc: '樹根深入土壤增加結構穩定性，降低雨水沖刷、岸邊土壤流失及湖岸崩塌的風險。' },
-            { title: '調節微氣候與水溫', desc: '樹冠遮蔽陽光，降低地表與水面的直接曝曬，減少水溫升高，也讓步道周圍涼爽並減輕熱島效應。' },
-            { title: '過濾污染物、改善水質', desc: '樹木及周邊植被可攔截雨水逕流帶來的泥沙、部分營養鹽及污染物，減少污染物直接進入湖泊。' },
-            { title: '提供生物棲地、增加生物多樣性', desc: '林蔭植被提供鳥類、昆蟲及其他小型生物遮蔽、棲息、覓食與繁殖的完整生態走廊。' },
-            { title: '增加雨水滲透、減少地表逕流', desc: '樹木根系及周邊土壤能增加雨水滯留與入滲，減緩雨水直接流入排水系統的速度並提升土壤含水量。' }
+            { title: '固定土壤、減少湖岸侵蝕', targetName: '岸邊老樹主幹與紮根土坡', yaw: -36, pitch: -4, fov: 60, sound: 'breeze', desc: '樹根深入土壤增加結構穩定性，降低雨水沖刷、岸邊土壤流失及湖岸崩塌的風險。' },
+            { title: '調節微氣候與水溫', targetName: '上方茂密遮蔭樹冠層', yaw: 18, pitch: 22, fov: 64, sound: 'breeze', desc: '樹冠遮蔽陽光，降低地表與水面的直接曝曬，減少水溫升高，也讓步道周圍涼爽並減輕熱島效應。' },
+            { title: '過濾污染物、改善水質', targetName: '步道兩側草地與低矮植被帶', yaw: 24, pitch: -12, fov: 62, sound: 'breeze', desc: '樹木及周邊植被可攔截雨水逕流帶來的泥沙、部分營養鹽及污染物，減少污染物直接進入湖泊。' },
+            { title: '提供生物棲地、增加生物多樣性', targetName: '林蔭連續喬木生態走廊', yaw: -24, pitch: 10, fov: 64, sound: 'birds', desc: '林蔭植被提供鳥類、昆蟲及其他小型生物遮蔽、棲息、覓食與繁殖的完整生態走廊。' },
+            { title: '增加雨水滲透、減少地表逕流', targetName: '周邊自然土壤與石板分岔區', yaw: 44, pitch: -14, fov: 62, sound: 'breeze', desc: '樹木根系及周邊土壤能增加雨水滯留與入滲，減緩雨水直接流入排水系統的速度並提升土壤含水量。' }
           ],
           art: [
-            { term: 'Line', sub: '線條引導', copy: '樹枝向四周延伸形成不規則的自然曲線，樹幹呈現垂直與斜向線條；分岔石板步道延伸至遠方水岸，形成強烈的視覺引導線，使畫面具備方向感與深度。' },
-            { term: 'Color', sub: '低彩度自然色', copy: '整體以深綠色、灰褐色樹幹與湖水的橄欖綠為主，色彩偏低飽和度，呈現沉穩、靜謐的自然氛圍，樹葉與湖面綠色相互呼應。' },
-            { term: 'Value', sub: '明暗對比', copy: '畫面上方樹冠與前景樹幹偏暗，而遠方湖面與天空較為明亮，形成鮮明反差；這種明度變化凸顯樹木輪廓，並引導視線由樹蔭移向明亮湖面。' }
+            { term: 'Line', sub: '線條引導', targetName: '分岔石板步道與垂直樹幹線條', yaw: 2, pitch: -22, fov: 62, sound: 'breeze', copy: '樹枝向四周延伸形成不規則且看起來的自然曲線，樹幹呈現垂直的線條；分岔石板步道延伸至遠方水岸，有種強烈的視覺引導線，使畫面具備方向感，可以更好的引導人們。' },
+            { term: 'Color', sub: '低彩度自然色', targetName: '深綠樹冠、灰褐樹幹與橄欖綠湖水', yaw: -22, pitch: 4, fov: 64, sound: 'birds', copy: '整體以深綠色、灰褐色樹幹與湖水的橄欖綠為主，色彩呈現偏低飽和度，有種沉穩、安靜自然氛圍，樹葉與湖面綠色相互呼應，令人舒適且安心。' },
+            { term: 'Value', sub: '明暗對比', targetName: '偏暗前景樹蔭 × 明亮遠方湖面', yaw: 0, pitch: 2, fov: 56, sound: 'water', copy: '畫面上方樹冠與前景樹幹光線偏暗，而遠方湖面與天空較為明亮，形成視覺上鮮明的對比；這種明度變化凸顯樹木輪廓，剛好引導視線由暗暗的樹蔭移向明亮的湖面。' }
           ],
           hotspots: [
-            { type: 'ecology', yaw: -28, pitch: 4, label: '生態工程｜老樹固土與微氣候（5 項）', tab: 'ecology' },
-            { type: 'art', yaw: 34, pitch: 8, label: '藝術分析｜Line / Color / Value', tab: 'art' },
+            { type: 'ecology', yaw: -36, pitch: -4, label: '生｜老樹樹根固土護岸', tab: 'ecology', itemIdx: 0, sound: 'breeze' },
+            { type: 'ecology', yaw: 24, pitch: -12, label: '生｜岸邊植被過濾逕流', tab: 'ecology', itemIdx: 2, sound: 'breeze' },
+            { type: 'art', yaw: 2, pitch: -22, label: '藝｜分岔石板視線引導線', tab: 'art', itemIdx: 0, sound: 'breeze' },
+            { type: 'art', yaw: 22, pitch: 20, label: '藝｜樹冠曲線與明暗對比', tab: 'art', itemIdx: 2, sound: 'birds' },
             { type: 'nav', yaw: -2, pitch: -2, label: '05 親水｜步入親水平台', target: 4 },
             { type: 'nav', yaw: -58, pitch: -2, label: '返回 03｜生態池', target: 2 }
           ]
@@ -1583,25 +1668,28 @@
           name: '親水平台・湖畔木棧道',
           zone: '豁然開朗的水岸沉浸體驗',
           imgKey: 'waterfront',
+          envSound: 'water',
           summary: '走出樹蔭踏上貼近主埤塘的弧形木棧道，以自然樹冠框景展開寬闊水面視野。',
           initialYaw: 6,
           initialPitch: 2,
           minPitch: -45,
           maxPitch: 60,
-          ecoIntro: '透過輕量化親水護岸與通透護欄，讓民眾安全貼近水面觀察鴨群、魚類與浮游生態，同時不阻斷水岸透氣性。',
+          ecoIntro: '透過輕量化親水護岸與通透護欄貼近主湖水面，點擊項目可指向架空木平台、細網護欄與垂掛樹冠框景。',
           ecology: [
-            { title: '低衝擊親水護岸設計', desc: '以架空木平台取代大面積混凝土封底，保留水面下魚類與水生生物的躲藏空間與水流交換。' },
-            { title: '通透網格護欄', desc: '採用細網與木柱結合的輕量護欄，兼顧孩童安全與視覺通透，且不阻礙水岸通風與生物通行。' },
-            { title: '水域生態近距離觀察點', desc: '平台緊鄰開闊主湖，便於進行水鳥覓食、水生植物分布與水體透明度等環境教育觀察。' }
+            { title: '低衝擊親水護岸設計', targetName: '架空弧形木棧平台構造', yaw: 12, pitch: -22, fov: 62, sound: 'water', desc: '以架空木平台取代大面積混凝土封底，保留水面下魚類與水生生物的躲藏空間與水流交換。' },
+            { title: '通透網格護欄', targetName: '細網與木柱輕量護欄', yaw: -14, pitch: -16, fov: 58, sound: 'breeze', desc: '採用細網與木柱結合的輕量護欄，兼顧孩童安全與視覺通透，且不阻礙水岸通風與生物通行。' },
+            { title: '水域生態近距離觀察點', targetName: '開闊主埤塘水面與水鳥覓食區', yaw: 18, pitch: -2, fov: 60, sound: 'water', desc: '平台緊鄰開闊主湖，便於進行水鳥覓食、水生植物分布與水體透明度等環境教育觀察。' }
           ],
           art: [
-            { term: 'Line', sub: '水平與弧線張力', copy: '遠方湖岸水平線帶來寧靜開闊感，近景木棧道與扶手則以優雅大弧線包覆觀者，形成動靜交織的空間構圖。' },
-            { term: 'Value', sub: '框架式光影', copy: '上方深色垂掛樹葉形成天然「框景（Framing）」，將明亮的藍天白雲與銀亮水面框在中央，大幅強化景深層次。' },
-            { term: 'Color', sub: '水天一色與暖木', copy: '天空的淡藍與湖面的灰綠形成冷色主調，由前景深褐溫潤的木棧板平衡視覺溫度，達到沉穩舒心的配色比例。' }
+            { term: 'Line', sub: '水平與弧線張力', targetName: '遠方湖岸水平線 × 近景弧形扶手', yaw: 8, pitch: -10, fov: 66, sound: 'water', copy: '遠方湖岸水平線帶來寧靜且開闊感，近景木棧道與扶手則以弧線包覆觀者，形成靜態的空間感覺，在這裏可以感到舒適且無慮。' },
+            { term: 'Value', sub: '框架式光影', targetName: '上方深色垂掛樹葉天然框景', yaw: -16, pitch: 20, fov: 64, sound: 'breeze', copy: '上方深色垂掛樹葉形成天然的框景，將明亮的藍天白雲與銀亮水面框在中央，增加了視覺效果，也增加了景深層次。' },
+            { term: 'Color', sub: '水天一色與暖木', targetName: '淡藍天空、灰綠湖面與暖褐木棧板', yaw: 24, pitch: -4, fov: 66, sound: 'water', copy: '天空的淡藍，冬日的暖光色與湖面的灰綠，由前景深褐溫潤的木棧板平衡視覺溫度，達到令人沉穩舒心的配色比例。' }
           ],
           hotspots: [
-            { type: 'ecology', yaw: 14, pitch: -6, label: '生態工程｜低衝擊親水護岸', tab: 'ecology' },
-            { type: 'art', yaw: -26, pitch: 12, label: '藝術構成｜樹冠框景與弧線張力', tab: 'art' },
+            { type: 'ecology', yaw: 12, pitch: -22, label: '生｜架空親水木棧平台', tab: 'ecology', itemIdx: 0, sound: 'water' },
+            { type: 'ecology', yaw: -14, pitch: -16, label: '生｜通透細網格安全護欄', tab: 'ecology', itemIdx: 1, sound: 'breeze' },
+            { type: 'art', yaw: -16, pitch: 20, label: '藝｜垂掛樹葉天然框景', tab: 'art', itemIdx: 1, sound: 'breeze' },
+            { type: 'art', yaw: 18, pitch: -2, label: '藝｜水天一色與湖岸水平線', tab: 'art', itemIdx: 2, sound: 'water' },
             { type: 'nav', yaw: 58, pitch: -3, label: '06 遠望｜前往濕地平台・野鳥之島', target: 5 },
             { type: 'nav', yaw: -48, pitch: -3, label: '返回 04｜環池步道', target: 3 }
           ]
@@ -1613,25 +1701,28 @@
           name: '濕地平台・野鳥之島遠眺',
           zone: '湖心生態島與人鳥保育分區',
           imgKey: 'wetland',
+          envSound: 'birds',
           summary: '立於寬幅斜紋木欄杆賞景平台，隔著開闊水面遠眺不受人為干擾的野鳥之島。',
           initialYaw: -6,
           initialPitch: 2,
           minPitch: -45,
           maxPitch: 60,
-          ecoIntro: '以距離隔離創造零干擾的湖心生態島，讓民眾在岸邊即可透過遠眺方式欣賞候鳥與留鳥棲息。',
+          ecoIntro: '以距離隔離創造零干擾的湖心生態島，點擊下方項目可對準湖心野鳥之島、對岸自然護岸與斜紋木欄杆。',
           ecology: [
-            { title: '野鳥之島隔離棲地', desc: '湖面中央保留不受人為登島干擾的生態浮島與小島，成為白鷺、水鴨等野鳥築巢與歇息的安全庇護所。' },
-            { title: '多孔性自然護岸', desc: '對岸保留自然植生與枯木倒枝，提供兩棲類、蜻蜓與水鳥絕佳的棲息微環境，維持食物網完整。' },
-            { title: '公共休憩與保育分區', desc: '將高人流活動集中於寬敞木平台與廣場側，以水域寬度作為天然隔離帶，達成遊憩與保育雙贏。' }
+            { title: '野鳥之島隔離棲地', targetName: '湖面中央野鳥之島生態浮島', yaw: -2, pitch: -2, fov: 50, sound: 'birds', desc: '湖面中央保留不受人為登島干擾的生態浮島與小島，成為白鷺、水鴨等野鳥築巢與歇息的安全庇護所。' },
+            { title: '多孔性自然護岸', targetName: '左岸自然植生與水邊枯枝', yaw: -42, pitch: -4, fov: 58, sound: 'water', desc: '對岸保留自然植生與枯木倒枝，提供兩棲類、蜻蜓與水鳥絕佳的棲息微環境，維持食物網完整。' },
+            { title: '公共休憩與保育分區', targetName: '寬敞木質賞景平台與水域隔離帶', yaw: 46, pitch: -16, fov: 64, sound: 'breeze', desc: '將高人流活動集中於寬敞木平台與廣場側，以水域寬度作為天然隔離帶，達成遊憩與保育雙贏。' }
           ],
           art: [
-            { term: 'Rhythm', sub: '斜紋韻律', copy: '深色木欄杆的連續斜向格柵沿弧線重複排列，產生強烈的幾何節奏感，引導目光順著木紋掃視整片湖面。' },
-            { term: 'Space', sub: '三層空間景深', copy: '由前景木平台、中景開闊水面與湖心野鳥之島，延伸至遠景樹林天際線，形成層次分明的古典山水構圖。' },
-            { term: 'Value', sub: '逆光剪影', copy: '午後低角度陽光灑落湖面形成高光反射，將前景深色木欄杆與水邊枯枝襯托為俐落剪影，提升畫面戲劇張力。' }
+            { term: 'Rhythm', sub: '斜紋韻律', targetName: '弧形連續斜向木格柵欄杆', yaw: -32, pitch: -16, fov: 60, sound: 'breeze', copy: '深色木欄杆的連續斜向的柵欄沿弧線重複排列，產生強烈的線條感，引導大家的目光順著木紋掃視整片明亮的湖面。' },
+            { term: 'Space', sub: '三層空間景深', targetName: '前景木平台 × 中景野鳥之島 × 遠景樹林', yaw: -4, pitch: 0, fov: 64, sound: 'birds', copy: '由前景木質平台、中景開闊水面與湖心野鳥之島，延伸至遠景樹林天際線，形成層次分明像極了古典山水構圖。' },
+            { term: 'Value', sub: '逆光剪影', targetName: '逆光高光水面與水邊枯枝剪影', yaw: -42, pitch: -2, fov: 58, sound: 'water', copy: '午後的陽光灑落至湖面形成高光反射，將前景深色木欄杆與水邊枯枝襯托為俐落剪影，提升了整體的畫面戲劇張力，溫暖又舒適。' }
           ],
           hotspots: [
-            { type: 'ecology', yaw: -8, pitch: 0, label: '生態工程｜湖心野鳥之島棲地', tab: 'ecology' },
-            { type: 'art', yaw: -42, pitch: -8, label: '藝術構成｜斜紋節奏與三層景深', tab: 'art' },
+            { type: 'ecology', yaw: -2, pitch: -2, label: '生｜湖心野鳥之島棲地', tab: 'ecology', itemIdx: 0, sound: 'birds' },
+            { type: 'ecology', yaw: -42, pitch: -4, label: '生｜多孔性自然護岸與枯枝', tab: 'ecology', itemIdx: 1, sound: 'water' },
+            { type: 'art', yaw: -32, pitch: -16, label: '藝｜斜紋木欄杆幾何韻律', tab: 'art', itemIdx: 0, sound: 'breeze' },
+            { type: 'ecology', yaw: 46, pitch: -16, label: '生｜賞景平台與保育分區', tab: 'ecology', itemIdx: 2, sound: 'breeze' },
             { type: 'nav', yaw: 64, pitch: -3, label: '07 登高｜登上高架涼亭制高點', target: 6 },
             { type: 'nav', yaw: -66, pitch: -3, label: '返回 05｜親水平台', target: 4 }
           ]
@@ -1643,25 +1734,28 @@
           name: '高架涼亭・全景制高點',
           zone: '俯瞰整座埤塘水文全貌的終點高潮',
           imgKey: 'pavilion',
+          envSound: 'breeze',
           summary: '登上綠建築高架木亭，以制高視角總覽埤塘水域、生態浮島與緩坡滯洪草地。',
           initialYaw: 34,
           initialPitch: 0,
           minPitch: -45,
           maxPitch: 60,
-          ecoIntro: '以綠建築自然通風原則構築開放式高架木亭，讓遊客從高空視角整體理解埤塘水文系統與生態島配置。',
+          ecoIntro: '以綠建築自然通風原則構築開放式高架木亭，點擊項目即可俯瞰人工生態浮島、無牆木亭與右側滯洪草坡。',
           ecology: [
-            { title: '綠建築自然通風採光', desc: '四面開敞的無牆木構造設計，充分利用湖面自然對流降溫與日光照明，達成零耗能公共休憩空間。' },
-            { title: '俯瞰生態浮島淨水系統', desc: '由高處可清晰觀察水面浮島與水生植栽網格，直觀理解人工浮島協助吸收水中營養鹽、淨化水質的原理。' },
-            { title: '緩坡草地與滯洪地形', desc: '右側大面積自然草坡能在暴雨時期緩衝地表逕流並自然引導水體回流埤塘，展現海綿公園機能。' }
+            { title: '綠建築自然通風採光', targetName: '四面開敞無牆高架木亭構造', yaw: 52, pitch: 4, fov: 62, sound: 'breeze', desc: '四面開敞的無牆木構造設計，充分利用湖面自然對流降溫與日光照明，達成零耗能公共休憩空間。' },
+            { title: '俯瞰生態浮島淨水系統', targetName: '湖面人工生態浮島植栽網格', yaw: -18, pitch: -18, fov: 54, sound: 'water', desc: '由高處可清晰觀察水面浮島與水生植栽網格，直觀理解人工浮島協助吸收水中營養鹽、淨化水質的原理。' },
+            { title: '緩坡草地與滯洪地形', targetName: '右側大面積緩坡滯洪草地', yaw: 94, pitch: -4, fov: 62, sound: 'breeze', desc: '右側大面積自然草坡能在暴雨時期緩衝地表逕流並自然引導水體回流埤塘，展現海綿公園機能。' }
           ],
           art: [
-            { term: 'Perspective', sub: '俯視空間層次', copy: '利用建築高度差創造鳥瞰視角，將原本平面的步道、水域與草坡轉化為立體交錯的幾何景觀構圖。' },
-            { term: 'Color', sub: '紅褐木構與藍綠對比', copy: '陶土紅褐色的涼亭扶手與深綠湖面、湛藍天空形成適度互補色對比，讓高架構造在自然中展現清晰建築性格。' },
-            { term: 'Balance', sub: '左右量體平衡', copy: '左側開闊水域與右側起伏草坡被中央筆直延伸的木棧通道俐落切分，呈現極具張力的非對稱平衡。' }
+            { term: 'Perspective', sub: '俯視空間層次', targetName: '高架俯視水域、步道與草坡', yaw: 24, pitch: -10, fov: 66, sound: 'breeze', copy: '利用建築高度差創造了鳥瞰視角，將原本平面的步道、水域與草坡轉化為立體交錯的幾何景觀構圖，添加了視覺上空間的豐富度。' },
+            { term: 'Color', sub: '紅褐木構與藍綠對比', targetName: '陶土紅褐涼亭扶手 × 藍天深綠湖面', yaw: 68, pitch: -10, fov: 62, sound: 'breeze', copy: '陶土紅褐色的涼亭扶手與深綠湖面、湛藍天空形成良好的色彩對比，讓高架構造在自然中展現清晰建築的美感。' },
+            { term: 'Balance', sub: '左右量體平衡', targetName: '左側水域 × 中央木棧 × 右側草皮', yaw: 58, pitch: -2, fov: 68, sound: 'birds', copy: '左側開闊水域與右側起伏的草皮被中央筆直延伸的木棧通道切分開來，視覺上呈現極具張力的非對稱平衡，令人感嘆。' }
           ],
           hotspots: [
-            { type: 'ecology', yaw: -16, pitch: -16, label: '生態工程｜綠建築與生態浮島系統', tab: 'ecology' },
-            { type: 'art', yaw: 72, pitch: 4, label: '藝術構成｜高度差透視與色彩張力', tab: 'art' },
+            { type: 'ecology', yaw: -18, pitch: -18, label: '生｜湖面人工生態浮島網格', tab: 'ecology', itemIdx: 1, sound: 'water' },
+            { type: 'ecology', yaw: 52, pitch: 4, label: '生｜無牆綠建築高架木亭', tab: 'ecology', itemIdx: 0, sound: 'breeze' },
+            { type: 'ecology', yaw: 94, pitch: -4, label: '生｜右側緩坡滯洪草地', tab: 'ecology', itemIdx: 2, sound: 'breeze' },
+            { type: 'art', yaw: 68, pitch: -12, label: '藝｜陶土紅褐扶手與木棧通道', tab: 'art', itemIdx: 1, sound: 'breeze' },
             { type: 'nav', yaw: 106, pitch: -4, label: '重遊 01｜返回公園入口', target: 0 },
             { type: 'nav', yaw: 56, pitch: -4, label: '返回 06｜濕地平台', target: 5 },
             { type: 'closing', yaw: 34, pitch: -10, label: '導覽終點｜進入結尾與分工' }
@@ -1835,9 +1929,206 @@
       }
 
       /* =======================================================================
+         2.5. NATURAL ENVIRONMENTAL SOUNDSCAPE (Web Audio API Foley, Zero-Dep)
+         - Authentic park breeze / water ripples / distant birdsong cues
+         ======================================================================= */
+      const NatureEnvSFX = (function () {
+        let ctx = null;
+        let master = null;
+        let ambientGain = null;
+        let filterNode = null;
+        let active = false;
+        let birdTimer = null;
+        let currentMode = 'breeze';
+
+        function ensureCtx() {
+          if (ctx) return true;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          ctx = new AC();
+
+          master = ctx.createGain();
+          master.gain.value = 0.85;
+          master.connect(ctx.destination);
+
+          // Continuous soft natural noise bed (breeze / water ripple)
+          const len = ctx.sampleRate * 4;
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            b0 = 0.996 * b0 + w * 0.03;
+            b1 = 0.984 * b1 + w * 0.032;
+            b2 = 0.945 * b2 + w * 0.048;
+            ch[i] = (b0 + b1 + b2) * 0.22;
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+
+          filterNode = ctx.createBiquadFilter();
+          filterNode.type = 'bandpass';
+          filterNode.frequency.value = 420;
+          filterNode.Q.value = 0.7;
+
+          ambientGain = ctx.createGain();
+          ambientGain.gain.value = 0.0001;
+
+          src.connect(filterNode);
+          filterNode.connect(ambientGain);
+          ambientGain.connect(master);
+          src.start();
+          return true;
+        }
+
+        function triggerBirdChirp() {
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const base = 2400 + Math.random() * 1100;
+          [0, 0.14].forEach(function (offset) {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(base, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(base * 1.32, now + offset + 0.055);
+            osc.frequency.exponentialRampToValueAtTime(base * 0.92, now + offset + 0.11);
+            g.gain.setValueAtTime(0.0001, now + offset);
+            g.gain.linearRampToValueAtTime(0.042, now + offset + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.12);
+            osc.connect(g);
+            g.connect(master);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.13);
+          });
+        }
+
+        function triggerWaterCue() {
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.11);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.036, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+          osc.connect(g);
+          g.connect(master);
+          osc.start(now);
+          osc.stop(now + 0.18);
+        }
+
+        function triggerBreezeCue() {
+          if (!ctx || !filterNode || !ambientGain) return;
+          const now = ctx.currentTime;
+          filterNode.frequency.cancelScheduledValues(now);
+          filterNode.frequency.setValueAtTime(360, now);
+          filterNode.frequency.linearRampToValueAtTime(760, now + 0.65);
+          filterNode.frequency.linearRampToValueAtTime(400, now + 1.6);
+          if (!active) {
+            ambientGain.gain.cancelScheduledValues(now);
+            ambientGain.gain.setValueAtTime(0.0001, now);
+            ambientGain.gain.linearRampToValueAtTime(0.11, now + 0.5);
+            ambientGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+          }
+        }
+
+        function scheduleBirds() {
+          clearTimeout(birdTimer);
+          if (!active || currentMode !== 'birds') return;
+          birdTimer = setTimeout(function () {
+            if (active && currentMode === 'birds') {
+              triggerBirdChirp();
+              scheduleBirds();
+            }
+          }, 2600 + Math.random() * 3400);
+        }
+
+        function applyMode(mode) {
+          currentMode = mode || 'breeze';
+          clearTimeout(birdTimer);
+          if (!active || !ctx) return;
+          const now = ctx.currentTime;
+          const freq = currentMode === 'water' ? 680 : (currentMode === 'birds' ? 460 : 380);
+          filterNode.frequency.linearRampToValueAtTime(freq, now + 0.8);
+          ambientGain.gain.linearRampToValueAtTime(currentMode === 'water' ? 0.14 : 0.10, now + 0.8);
+          if (currentMode === 'birds') {
+            triggerBirdChirp();
+            scheduleBirds();
+          }
+        }
+
+        function syncBtn() {
+          const btn = document.getElementById('btn-toggle-sfx');
+          if (!btn) return;
+          btn.textContent = active ? '環境音：開' : '環境音：關';
+          btn.classList.toggle('is-active', active);
+        }
+
+        return {
+          toggle: function (mode) {
+            if (!ensureCtx()) return;
+            if (ctx.state === 'suspended') ctx.resume();
+            active = !active;
+            const now = ctx.currentTime;
+            if (active) {
+              applyMode(mode);
+            } else {
+              clearTimeout(birdTimer);
+              ambientGain.gain.cancelScheduledValues(now);
+              ambientGain.gain.linearRampToValueAtTime(0.0001, now + 0.5);
+            }
+            syncBtn();
+          },
+          setSceneMode: function (mode) {
+            currentMode = mode || 'breeze';
+            if (active) applyMode(currentMode);
+          },
+          playCue: function (kind) {
+            if (!ensureCtx()) return;
+            if (ctx.state === 'suspended') ctx.resume();
+            if (kind === 'birds') triggerBirdChirp();
+            else if (kind === 'water') triggerWaterCue();
+            else triggerBreezeCue();
+          }
+        };
+      })();
+
+      /* =======================================================================
          3. SMOOTH CINEMATIC TRANSITIONS, HOTSPOTS & PUSH DRAWER
          ======================================================================= */
       let hotspotEls = [];
+      let focusedItem = { tab: null, idx: -1 };
+
+      function highlightMatchingHotspot(tab, idx) {
+        hotspotEls.forEach(function (h) {
+          const match = (h.data.tab === tab && h.data.itemIdx === idx);
+          h.el.classList.toggle('is-focused', match);
+        });
+      }
+
+      function focusItemOnStage(tab, idx, playAudio) {
+        const scene = SCENES[state.sceneIdx];
+        const list = tab === 'ecology' ? scene.ecology : scene.art;
+        const item = list && list[idx];
+        if (!item) return;
+
+        focusedItem = { tab: tab, idx: idx };
+        if (typeof item.yaw === 'number') state.targetYaw = item.yaw;
+        if (typeof item.pitch === 'number') state.targetPitch = item.pitch;
+        if (typeof item.fov === 'number') state.targetFov = item.fov;
+
+        highlightMatchingHotspot(tab, idx);
+        document.querySelectorAll('.eco-item, .art-entry').forEach(function (el) {
+          el.classList.toggle('is-focused', el.dataset.tab === tab && Number(el.dataset.idx) === idx);
+        });
+
+        if (playAudio && item.sound) {
+          NatureEnvSFX.playCue(item.sound);
+        }
+      }
 
       function buildHotspots(scene) {
         hotspotLayer.innerHTML = '';
@@ -1845,7 +2136,7 @@
           const btn = document.createElement('button');
           btn.className = 'hotspot-marker';
           btn.dataset.type = hs.type;
-          const symbol = (hs.type === 'nav' || hs.type === 'closing') ? '→' : '+';
+          const symbol = (hs.type === 'nav' || hs.type === 'closing') ? '→' : '●';
           btn.innerHTML = `<span class="hs-reticle">${symbol}</span><span class="hs-label">${hs.label}</span>`;
           btn.addEventListener('click', function (e) {
             e.stopPropagation();
@@ -1854,7 +2145,8 @@
             } else if (hs.type === 'closing') {
               transitionToClosing(hs.yaw, hs.pitch);
             } else {
-              openDrawer(hs.tab);
+              openDrawer(hs.tab, hs.itemIdx);
+              focusItemOnStage(hs.tab, hs.itemIdx, true);
             }
           });
           hotspotLayer.appendChild(btn);
@@ -1862,7 +2154,7 @@
         });
       }
 
-      function renderDrawerContent() {
+      function renderDrawerContent(scrollToIdx) {
         const scene = SCENES[state.sceneIdx];
         document.getElementById('drawer-kicker').textContent = `STATION ${scene.num} / 07 · ${scene.phase}`;
         document.getElementById('drawer-title').textContent = scene.name;
@@ -1872,42 +2164,90 @@
         });
 
         const body = document.getElementById('drawer-body');
+        const soundLabels = { water: '水岸聲', birds: '鳥鳴聲', breeze: '微風聲' };
+
         if (state.drawerTab === 'ecology') {
           let html = `<p class="eco-intro">${scene.ecoIntro}</p>`;
           scene.ecology.forEach(function (item, idx) {
             const n = String(idx + 1).padStart(2, '0');
+            const isF = (focusedItem.tab === 'ecology' && focusedItem.idx === idx) ? ' is-focused' : '';
+            const sLabel = soundLabels[item.sound] || '環境音';
             html += `
-              <div class="eco-item">
+              <div class="eco-item${isF}" data-tab="ecology" data-idx="${idx}">
                 <div class="eco-num">${n}</div>
                 <div>
                   <h4>${item.title}</h4>
                   <p>${item.desc}</p>
+                  <div class="item-target-bar">
+                    <span class="item-target-tag">指向位置｜${item.targetName}</span>
+                    <div class="item-target-actions">
+                      <button type="button" class="item-focus-btn" data-action="focus" data-tab="ecology" data-idx="${idx}">定位畫面 ↗</button>
+                      <button type="button" class="item-focus-btn" data-action="sfx" data-sound="${item.sound || 'breeze'}">聆聽${sLabel}</button>
+                    </div>
+                  </div>
                 </div>
               </div>
             `;
           });
           body.innerHTML = html;
         } else {
-          let html = `<div class="art-source">LECTURE 7｜BUILDING VISUAL COMPONENTS OF ART</div>`;
-          scene.art.forEach(function (item) {
+          let html = `<div class="art-source">LECTURE 7｜藝術構成解析（點擊任一項目同步對準畫面物體）</div>`;
+          scene.art.forEach(function (item, idx) {
+            const isF = (focusedItem.tab === 'art' && focusedItem.idx === idx) ? ' is-focused' : '';
+            const sLabel = soundLabels[item.sound] || '環境音';
             html += `
-              <div class="art-entry">
+              <div class="art-entry${isF}" data-tab="art" data-idx="${idx}">
                 <div class="art-term">${item.term}<span class="art-subterm">${item.sub}</span></div>
-                <div class="art-copy">${item.copy}</div>
+                <div class="art-copy">
+                  <div>${item.copy}</div>
+                  <div class="item-target-bar">
+                    <span class="item-target-tag">指向位置｜${item.targetName}</span>
+                    <div class="item-target-actions">
+                      <button type="button" class="item-focus-btn" data-action="focus" data-tab="art" data-idx="${idx}">定位畫面 ↗</button>
+                      <button type="button" class="item-focus-btn" data-action="sfx" data-sound="${item.sound || 'breeze'}">聆聽${sLabel}</button>
+                    </div>
+                  </div>
+                </div>
               </div>
             `;
           });
           body.innerHTML = html;
         }
+
+        body.querySelectorAll('.eco-item, .art-entry').forEach(function (row) {
+          row.addEventListener('click', function () {
+            focusItemOnStage(row.dataset.tab, Number(row.dataset.idx), false);
+          });
+        });
+        body.querySelectorAll('[data-action="focus"]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            focusItemOnStage(btn.dataset.tab, Number(btn.dataset.idx), true);
+          });
+        });
+        body.querySelectorAll('[data-action="sfx"]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            NatureEnvSFX.playCue(btn.dataset.sound);
+          });
+        });
+
+        if (typeof scrollToIdx === 'number' && scrollToIdx >= 0) {
+          const targetEl = body.querySelector(`[data-tab="${state.drawerTab}"][data-idx="${scrollToIdx}"]`);
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+        }
         body.scrollTop = 0;
       }
 
-      function openDrawer(tab) {
+      function openDrawer(tab, scrollToIdx) {
         if (tab) state.drawerTab = tab;
         state.drawerOpen = true;
         document.getElementById('editorial-drawer').classList.add('open');
         document.getElementById('btn-toggle-drawer').classList.add('is-active');
-        renderDrawerContent();
+        renderDrawerContent(scrollToIdx);
       }
 
       function closeDrawer() {
@@ -1920,6 +2260,8 @@
         const scene = SCENES[index];
         if (!scene) return;
         state.sceneIdx = index;
+        focusedItem = { tab: null, idx: -1 };
+        NatureEnvSFX.setSceneMode(scene.envSound);
 
         document.getElementById('hud-num').textContent = `${scene.num} / 07`;
         document.getElementById('hud-phase').textContent = scene.phase;
@@ -2272,6 +2614,9 @@
         document.getElementById('btn-toggle-drawer').addEventListener('click', function () {
           if (state.drawerOpen) closeDrawer();
           else openDrawer(state.drawerTab);
+        });
+        document.getElementById('btn-toggle-sfx').addEventListener('click', function () {
+          NatureEnvSFX.toggle(SCENES[state.sceneIdx].envSound);
         });
         document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
         document.getElementById('btn-reset-view').addEventListener('click', function () {
