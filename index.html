@@ -583,80 +583,89 @@
       overflow: hidden;
     }
 
+    /* Subtle Refined Editorial Icon Pins (ALL hotspots: Ecology, Art, Nav, Closing) */
     .hotspot-marker {
       position: absolute;
       pointer-events: auto;
       transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
       display: flex;
       align-items: center;
-      cursor: pointer;
-      border: 1px solid var(--rule);
-      border-radius: var(--radius-sm);
-      background: var(--paper);
-      transition: transform 0.2s var(--ease-editorial), border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
-    }
-    .hotspot-marker:hover {
-      transform: translate(-50%, -50%) scale(1.08);
-      border-color: var(--accent);
-      z-index: 6;
-    }
-    .hotspot-marker.is-focused {
-      border-color: var(--paper);
-      background: var(--accent);
-      color: var(--paper);
-      z-index: 8;
-      transform: translate(-50%, -50%) scale(1.14);
-    }
-
-    /* Compact Minimal Subject Icon Markers (Ecology / Art) - Never blocks 360° view! */
-    .hotspot-marker[data-type="ecology"],
-    .hotspot-marker[data-type="art"] {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
       justify-content: center;
       padding: 0;
+      cursor: pointer;
       overflow: visible;
+      background: rgba(246, 244, 239, 0.78);
+      border: 1px solid rgba(30, 58, 47, 0.65);
+      color: var(--primary);
+      transition: transform 0.2s var(--ease-editorial), background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+    }
+    .hotspot-marker:hover {
+      transform: translate(-50%, -50%) scale(1.12);
+      z-index: 7;
     }
     .hotspot-marker[data-type="ecology"] {
-      border: 1.5px solid var(--primary);
+      background: rgba(246, 244, 239, 0.76);
+      border-color: rgba(30, 58, 47, 0.65);
       color: var(--primary);
-      background: var(--paper);
-    }
-    .hotspot-marker[data-type="art"] {
-      border: 1.5px solid var(--accent);
-      color: var(--accent);
-      background: var(--paper);
     }
     .hotspot-marker[data-type="ecology"]:hover {
       background: var(--primary);
-      color: var(--paper);
       border-color: var(--paper);
+      color: var(--paper);
+    }
+    .hotspot-marker[data-type="art"] {
+      background: rgba(246, 244, 239, 0.76);
+      border-color: rgba(168, 74, 50, 0.72);
+      color: var(--accent);
     }
     .hotspot-marker[data-type="art"]:hover,
     .hotspot-marker[data-type="ecology"].is-focused,
     .hotspot-marker[data-type="art"].is-focused {
       background: var(--accent);
+      border-color: var(--paper);
       color: var(--paper);
+      z-index: 8;
+      transform: translate(-50%, -50%) scale(1.14);
+    }
+    .hotspot-marker[data-type="nav"] {
+      background: rgba(30, 58, 47, 0.82);
+      border-color: rgba(246, 244, 239, 0.82);
+      color: var(--paper);
+    }
+    .hotspot-marker[data-type="nav"]:hover {
+      background: var(--primary);
       border-color: var(--paper);
     }
+    .hotspot-marker[data-type="closing"] {
+      background: rgba(168, 74, 50, 0.86);
+      border-color: rgba(246, 244, 239, 0.85);
+      color: var(--paper);
+    }
+    .hotspot-marker[data-type="closing"]:hover {
+      background: var(--accent);
+      border-color: var(--paper);
+    }
+
     .hs-icon {
-      width: 20px;
-      height: 20px;
+      width: 16px;
+      height: 16px;
       display: block;
       stroke: currentColor;
       fill: none;
-      stroke-width: 1.75;
+      stroke-width: 1.65;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
     .hs-tooltip {
       position: absolute;
-      bottom: calc(100% + 8px);
+      bottom: calc(100% + 9px);
       left: 50%;
       transform: translateX(-50%) translateY(4px);
-      padding: 4px 10px;
-      background: var(--paper);
+      padding: 5px 11px;
+      background: rgba(246, 244, 239, 0.96);
       color: var(--ink);
       border: 1px solid var(--rule);
       border-radius: var(--radius-sm);
@@ -668,43 +677,21 @@
       opacity: 0;
       transition: opacity 0.16s ease, transform 0.16s ease;
     }
+    .hotspot-marker[data-type="nav"] .hs-tooltip {
+      background: var(--primary);
+      color: var(--paper);
+      border-color: var(--paper);
+    }
+    .hotspot-marker[data-type="closing"] .hs-tooltip {
+      background: var(--accent);
+      color: var(--paper);
+      border-color: var(--paper);
+    }
     .hotspot-marker:hover .hs-tooltip,
     .hotspot-marker.is-focused .hs-tooltip {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
-
-    .hs-reticle {
-      width: 32px;
-      height: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      font-weight: 700;
-      border-right: 1px solid var(--rule);
-      transition: background 0.18s ease, color 0.18s ease;
-    }
-    .hotspot-marker[data-type="nav"] {
-      background: var(--primary);
-      border-color: var(--paper);
-      overflow: hidden;
-    }
-    .hotspot-marker[data-type="nav"] .hs-reticle {
-      color: var(--paper);
-      border-right-color: rgba(246, 244, 239, 0.3);
-    }
-    .hotspot-marker[data-type="closing"] {
-      background: var(--accent);
-      border-color: var(--paper);
-      overflow: hidden;
-    }
-    .hotspot-marker[data-type="closing"] .hs-reticle {
-      color: var(--paper);
-      border-right-color: rgba(246, 244, 239, 0.32);
-    }
-    .hotspot-marker[data-type="closing"] .hs-label { color: var(--paper); }
-    .hotspot-marker[data-type="closing"]:hover { border-color: var(--paper); }
 
     /* Single-Item Focused Drawer Layout */
     .drawer-tabs.hidden { display: none; }
@@ -2191,7 +2178,7 @@
       }
 
       /* =======================================================================
-         2.5. NATURAL ENVIRONMENTAL SOUNDSCAPE (Topbar Toggle Only)
+         2.5. NATURAL ENVIRONMENTAL SOUNDSCAPE (Fixed Audible Foley + LFO Breeze)
          ======================================================================= */
       const NatureEnvSFX = (function () {
         let ctx = null;
@@ -2200,6 +2187,7 @@
         let filterNode = null;
         let active = false;
         let birdTimer = null;
+        let waterTimer = null;
         let currentMode = 'breeze';
 
         function ensureCtx() {
@@ -2208,19 +2196,20 @@
           if (!AC) return false;
           ctx = new AC();
           master = ctx.createGain();
-          master.gain.value = 0.85;
+          master.gain.setValueAtTime(1.0, ctx.currentTime);
           master.connect(ctx.destination);
 
+          // Rich pink-filtered natural breeze / water noise bed
           const len = ctx.sampleRate * 4;
           const buf = ctx.createBuffer(1, len, ctx.sampleRate);
           const ch = buf.getChannelData(0);
           let b0 = 0, b1 = 0, b2 = 0;
           for (let i = 0; i < len; i++) {
             const w = Math.random() * 2 - 1;
-            b0 = 0.996 * b0 + w * 0.03;
-            b1 = 0.984 * b1 + w * 0.032;
-            b2 = 0.945 * b2 + w * 0.048;
-            ch[i] = (b0 + b1 + b2) * 0.22;
+            b0 = 0.996 * b0 + w * 0.055;
+            b1 = 0.984 * b1 + w * 0.06;
+            b2 = 0.945 * b2 + w * 0.085;
+            ch[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2) * 0.72));
           }
           const src = ctx.createBufferSource();
           src.buffer = buf;
@@ -2228,11 +2217,20 @@
 
           filterNode = ctx.createBiquadFilter();
           filterNode.type = 'bandpass';
-          filterNode.frequency.value = 420;
-          filterNode.Q.value = 0.7;
+          filterNode.frequency.setValueAtTime(480, ctx.currentTime);
+          filterNode.Q.setValueAtTime(0.55, ctx.currentTime);
+
+          // Gentle LFO breathing on filter frequency so breeze/water feels alive
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          lfo.frequency.setValueAtTime(0.16, ctx.currentTime);
+          lfoGain.gain.setValueAtTime(140, ctx.currentTime);
+          lfo.connect(lfoGain);
+          lfoGain.connect(filterNode.frequency);
+          lfo.start();
 
           ambientGain = ctx.createGain();
-          ambientGain.gain.value = 0.0001;
+          ambientGain.gain.setValueAtTime(0.0001, ctx.currentTime);
 
           src.connect(filterNode);
           filterNode.connect(ambientGain);
@@ -2244,47 +2242,78 @@
         function triggerBirdChirp() {
           if (!ctx) return;
           const now = ctx.currentTime;
-          const base = 2400 + Math.random() * 1100;
-          [0, 0.14].forEach(function (offset) {
+          const base = 2400 + Math.random() * 950;
+          [0, 0.16].forEach(function (offset) {
             const osc = ctx.createOscillator();
             const g = ctx.createGain();
             osc.type = 'sine';
             osc.frequency.setValueAtTime(base, now + offset);
-            osc.frequency.exponentialRampToValueAtTime(base * 1.32, now + offset + 0.055);
-            osc.frequency.exponentialRampToValueAtTime(base * 0.92, now + offset + 0.11);
+            osc.frequency.exponentialRampToValueAtTime(base * 1.28, now + offset + 0.06);
+            osc.frequency.exponentialRampToValueAtTime(base * 0.9, now + offset + 0.12);
             g.gain.setValueAtTime(0.0001, now + offset);
-            g.gain.linearRampToValueAtTime(0.042, now + offset + 0.02);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.12);
+            g.gain.linearRampToValueAtTime(0.075, now + offset + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.13);
             osc.connect(g);
             g.connect(master);
             osc.start(now + offset);
-            osc.stop(now + offset + 0.13);
+            osc.stop(now + offset + 0.14);
           });
         }
 
-        function scheduleBirds() {
+        function triggerWaterDrop() {
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          const f0 = 420 + Math.random() * 220;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f0, now);
+          osc.frequency.exponentialRampToValueAtTime(f0 * 1.8, now + 0.09);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.055, now + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+          osc.connect(g);
+          g.connect(master);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        }
+
+        function scheduleNature() {
           clearTimeout(birdTimer);
-          if (!active || currentMode !== 'birds') return;
-          birdTimer = setTimeout(function () {
-            if (active && currentMode === 'birds') {
-              triggerBirdChirp();
-              scheduleBirds();
-            }
-          }, 2600 + Math.random() * 3400);
+          clearTimeout(waterTimer);
+          if (!active) return;
+          if (currentMode === 'birds' || currentMode === 'breeze') {
+            const gap = currentMode === 'birds' ? 2400 : 4800;
+            birdTimer = setTimeout(function () {
+              if (active) { triggerBirdChirp(); scheduleNature(); }
+            }, gap + Math.random() * 2600);
+          }
+          if (currentMode === 'water') {
+            waterTimer = setTimeout(function () {
+              if (active) { triggerWaterDrop(); scheduleNature(); }
+            }, 1800 + Math.random() * 2400);
+          }
         }
 
         function applyMode(mode) {
           currentMode = mode || 'breeze';
           clearTimeout(birdTimer);
+          clearTimeout(waterTimer);
           if (!active || !ctx) return;
           const now = ctx.currentTime;
-          const freq = currentMode === 'water' ? 680 : (currentMode === 'birds' ? 460 : 380);
-          filterNode.frequency.linearRampToValueAtTime(freq, now + 0.8);
-          ambientGain.gain.linearRampToValueAtTime(currentMode === 'water' ? 0.14 : 0.10, now + 0.8);
-          if (currentMode === 'birds') {
-            triggerBirdChirp();
-            scheduleBirds();
-          }
+          const freq = currentMode === 'water' ? 760 : (currentMode === 'birds' ? 500 : 420);
+          const vol = currentMode === 'water' ? 0.42 : 0.34;
+          filterNode.frequency.cancelScheduledValues(now);
+          filterNode.frequency.setValueAtTime(filterNode.frequency.value, now);
+          filterNode.frequency.linearRampToValueAtTime(freq, now + 0.6);
+
+          ambientGain.gain.cancelScheduledValues(now);
+          ambientGain.gain.setValueAtTime(Math.max(0.0001, ambientGain.gain.value), now);
+          ambientGain.gain.linearRampToValueAtTime(vol, now + 0.6);
+
+          if (currentMode === 'water') triggerWaterDrop();
+          else triggerBirdChirp();
+          scheduleNature();
         }
 
         function syncBtn() {
@@ -2297,17 +2326,22 @@
         return {
           toggle: function (mode) {
             if (!ensureCtx()) return;
-            if (ctx.state === 'suspended') ctx.resume();
-            active = !active;
-            const now = ctx.currentTime;
-            if (active) {
-              applyMode(mode);
-            } else {
-              clearTimeout(birdTimer);
-              ambientGain.gain.cancelScheduledValues(now);
-              ambientGain.gain.linearRampToValueAtTime(0.0001, now + 0.5);
-            }
-            syncBtn();
+            const run = function () {
+              active = !active;
+              const now = ctx.currentTime;
+              if (active) {
+                applyMode(mode);
+              } else {
+                clearTimeout(birdTimer);
+                clearTimeout(waterTimer);
+                ambientGain.gain.cancelScheduledValues(now);
+                ambientGain.gain.setValueAtTime(Math.max(0.0001, ambientGain.gain.value), now);
+                ambientGain.gain.linearRampToValueAtTime(0.0001, now + 0.4);
+              }
+              syncBtn();
+            };
+            if (ctx.state === 'suspended') ctx.resume().then(run);
+            else run();
           },
           setSceneMode: function (mode) {
             currentMode = mode || 'breeze';
@@ -2331,7 +2365,9 @@
         bird: '<path d="M4 14c3-5 7-7 11-5l4-1-2 3c0 4-4 7-9 7-2 0-3-1-4-4z"/><path d="M14 9.5h.01"/>',
         island: '<path d="M3 16c3-1.5 6-1.5 9 0s6 1.5 9 0"/><path d="M7 15c1-3 3-4.5 5-4.5s4 1.5 5 4.5"/><path d="M12 10.5V7"/><path d="M10 8.5L12 7l2 1.5"/>',
         pavilion: '<path d="M3 11l9-6 9 6"/><path d="M6 11v8"/><path d="M18 11v8"/><path d="M4 19h16"/><path d="M6 15h12"/>',
-        hill: '<path d="M3 18c3-7 7-10 10-7s5 4 8 7H3z"/>'
+        hill: '<path d="M3 18c3-7 7-10 10-7s5 4 8 7H3z"/>',
+        nav: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
+        closing: '<path d="M6 4v16"/><path d="M6 5h11l-2.5 4.5L17 14H6"/>'
       };
 
       let hotspotEls = [];
@@ -2371,11 +2407,15 @@
           btn.dataset.type = hs.type;
           btn.setAttribute('aria-label', hs.label);
 
-          if (hs.type === 'nav' || hs.type === 'closing') {
-            btn.innerHTML = `<span class="hs-reticle">→</span><span class="hs-label">${hs.label}</span>`;
+          if (hs.type === 'nav') {
+            const tip = hs.label.startsWith('返回') || hs.label.startsWith('重遊') ? hs.label : `前往 ${hs.label}`;
+            btn.innerHTML = `<svg class="hs-icon" viewBox="0 0 24 24" aria-hidden="true">${HOTSPOT_ICONS.nav}</svg><span class="hs-tooltip">${tip}</span>`;
+          } else if (hs.type === 'closing') {
+            btn.innerHTML = `<svg class="hs-icon" viewBox="0 0 24 24" aria-hidden="true">${HOTSPOT_ICONS.closing}</svg><span class="hs-tooltip">${hs.label}</span>`;
           } else {
             const svgPath = HOTSPOT_ICONS[hs.icon] || HOTSPOT_ICONS.eye;
-            btn.innerHTML = `<svg class="hs-icon" viewBox="0 0 24 24" aria-hidden="true">${svgPath}</svg><span class="hs-tooltip">${hs.label}</span>`;
+            const prefix = hs.type === 'ecology' ? '生態｜' : '藝術｜';
+            btn.innerHTML = `<svg class="hs-icon" viewBox="0 0 24 24" aria-hidden="true">${svgPath}</svg><span class="hs-tooltip">${prefix}${hs.label}</span>`;
           }
 
           btn.addEventListener('click', function (e) {
