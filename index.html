@@ -592,47 +592,103 @@
       cursor: pointer;
       border: 1px solid var(--rule);
       border-radius: var(--radius-sm);
-      overflow: hidden;
       background: var(--paper);
-      transition: transform 0.2s var(--ease-editorial), border-color 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.2s var(--ease-editorial), border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
     }
     .hotspot-marker:hover {
-      transform: translate(-50%, -50%) scale(1.03);
+      transform: translate(-50%, -50%) scale(1.08);
       border-color: var(--accent);
-      z-index: 4;
+      z-index: 6;
     }
     .hotspot-marker.is-focused {
-      border-color: var(--accent);
+      border-color: var(--paper);
       background: var(--accent);
-      z-index: 6;
-      transform: translate(-50%, -50%) scale(1.06);
+      color: var(--paper);
+      z-index: 8;
+      transform: translate(-50%, -50%) scale(1.14);
     }
-    .hotspot-marker.is-focused .hs-reticle {
+
+    /* Compact Minimal Subject Icon Markers (Ecology / Art) - Never blocks 360° view! */
+    .hotspot-marker[data-type="ecology"],
+    .hotspot-marker[data-type="art"] {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      justify-content: center;
+      padding: 0;
+      overflow: visible;
+    }
+    .hotspot-marker[data-type="ecology"] {
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      background: var(--paper);
+    }
+    .hotspot-marker[data-type="art"] {
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      background: var(--paper);
+    }
+    .hotspot-marker[data-type="ecology"]:hover {
       background: var(--primary);
       color: var(--paper);
-      border-right-color: rgba(246, 244, 239, 0.35);
+      border-color: var(--paper);
     }
-    .hotspot-marker.is-focused .hs-label {
+    .hotspot-marker[data-type="art"]:hover,
+    .hotspot-marker[data-type="ecology"].is-focused,
+    .hotspot-marker[data-type="art"].is-focused {
+      background: var(--accent);
       color: var(--paper);
-      font-weight: 700;
+      border-color: var(--paper);
+    }
+    .hs-icon {
+      width: 20px;
+      height: 20px;
+      display: block;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .hs-tooltip {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      padding: 4px 10px;
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .hotspot-marker:hover .hs-tooltip,
+    .hotspot-marker.is-focused .hs-tooltip {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
     .hs-reticle {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       border-right: 1px solid var(--rule);
       transition: background 0.18s ease, color 0.18s ease;
     }
-    .hotspot-marker[data-type="ecology"] .hs-reticle { color: var(--primary); }
-    .hotspot-marker[data-type="art"] .hs-reticle { color: var(--accent); }
     .hotspot-marker[data-type="nav"] {
       background: var(--primary);
       border-color: var(--paper);
+      overflow: hidden;
     }
     .hotspot-marker[data-type="nav"] .hs-reticle {
       color: var(--paper);
@@ -641,6 +697,7 @@
     .hotspot-marker[data-type="closing"] {
       background: var(--accent);
       border-color: var(--paper);
+      overflow: hidden;
     }
     .hotspot-marker[data-type="closing"] .hs-reticle {
       color: var(--paper);
@@ -648,6 +705,74 @@
     }
     .hotspot-marker[data-type="closing"] .hs-label { color: var(--paper); }
     .hotspot-marker[data-type="closing"]:hover { border-color: var(--paper); }
+
+    /* Single-Item Focused Drawer Layout */
+    .drawer-tabs.hidden { display: none; }
+    .single-detail {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .single-cat {
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .single-title {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.3;
+    }
+    .single-sub {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin-top: -8px;
+    }
+    .single-hero-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .single-hero-img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      cursor: zoom-in;
+      transition: border-color 0.18s ease, opacity 0.18s ease;
+    }
+    .single-hero-img:hover {
+      border-color: var(--accent);
+      opacity: 0.94;
+    }
+    .single-hero-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .single-desc {
+      font-size: 18px;
+      color: var(--ink);
+      line-height: 1.9;
+      padding-top: 4px;
+    }
+    .single-nav-row {
+      margin-top: 8px;
+      padding-top: 16px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
     /* Station 07 Finale CTA on Stage */
     .stage-closing-cta {
@@ -1679,11 +1804,12 @@
             { term: 'Balance', sub: '空間平衡', targetName: '左側緩坡林蔭 × 右側矮牆綠籬', thumbKey: 'plaza_balance', yaw: 28, pitch: -4, fov: 68, sound: 'breeze', copy: '左側緩坡林蔭與右側矮牆綠籬在視覺上形成非對稱平衡，使入口空間看起來開放又有一種包覆感。' }
           ],
           hotspots: [
-            { type: 'ecology', yaw: -42, pitch: 8, label: '生｜廣場兩側保留喬木', tab: 'ecology', itemIdx: 0, sound: 'breeze' },
-            { type: 'ecology', yaw: 52, pitch: -10, label: '生｜邊緣草坡與綠籬帶', tab: 'ecology', itemIdx: 1, sound: 'breeze' },
-            { type: 'art', yaw: 0, pitch: -24, label: '藝｜同心圓幾何圖騰鋪面', tab: 'art', itemIdx: 0, sound: 'breeze' },
-            { type: 'art', yaw: -18, pitch: 4, label: '藝｜前景樹蔭與亮水面', tab: 'art', itemIdx: 2, sound: 'water' },
-            { type: 'nav', yaw: 2, pitch: -3, label: '02 深入｜前往林蔭指標步道', target: 1 }
+            { type: 'ecology', icon: 'tree', yaw: -42, pitch: 8, label: '廣場兩側保留喬木', tab: 'ecology', itemIdx: 0 },
+            { type: 'ecology', icon: 'leaf', yaw: 52, pitch: -10, label: '邊緣草坡與綠籬帶', tab: 'ecology', itemIdx: 1 },
+            { type: 'art', icon: 'circle', yaw: 0, pitch: -24, label: '同心圓幾何圖騰鋪面', tab: 'art', itemIdx: 0 },
+            { type: 'art', icon: 'eye', yaw: -18, pitch: 4, label: '前景樹蔭與亮水面', tab: 'art', itemIdx: 2 },
+            { type: 'ecology', icon: 'water', yaw: 14, pitch: -2, label: '遠望主埤塘視線起點', tab: 'ecology', itemIdx: 3 },
+            { type: 'nav', yaw: 2, pitch: -3, label: '02 深入｜林蔭步道', target: 1 }
           ]
         },
         {
@@ -1711,12 +1837,13 @@
             { term: 'Harmony', sub: '和諧統一', targetName: '深褐木造指標牌與遠方涼亭', yaw: 58, pitch: 2, fov: 56, sound: 'birds', copy: '深褐木色的標示牌與遠方涼亭採相近大地色系，融入綠意盎然的背景而不突兀，展現出人工設施與自然的和諧。' }
           ],
           hotspots: [
-            { type: 'ecology', yaw: 8, pitch: -24, label: '生｜中央透水石板縫隙', tab: 'ecology', itemIdx: 0, sound: 'breeze' },
-            { type: 'ecology', yaw: -68, pitch: -16, label: '生｜架高木棧道（護根）', tab: 'ecology', itemIdx: 1, sound: 'breeze' },
-            { type: 'art', yaw: 24, pitch: 12, label: '藝｜伸展樹枝曲線韻律', tab: 'art', itemIdx: 0, sound: 'birds' },
-            { type: 'art', yaw: 58, pitch: 2, label: '藝｜大地色木造指標牌', tab: 'art', itemIdx: 2, sound: 'birds' },
-            { type: 'nav', yaw: -62, pitch: -2, label: '03 近觀｜前往生態池・木棧橋', target: 2 },
-            { type: 'nav', yaw: 4, pitch: 2, label: '捷徑 07｜直達高架涼亭', target: 6 }
+            { type: 'ecology', icon: 'path', yaw: 8, pitch: -24, label: '中央透水石板縫隙', tab: 'ecology', itemIdx: 0 },
+            { type: 'ecology', icon: 'bridge', yaw: -68, pitch: -16, label: '架高木棧道（護根）', tab: 'ecology', itemIdx: 1 },
+            { type: 'art', icon: 'tree', yaw: 24, pitch: 12, label: '伸展樹枝曲線韻律', tab: 'art', itemIdx: 0 },
+            { type: 'art', icon: 'leaf', yaw: -24, pitch: -18, label: '洗石板・木棧・草皮材質', tab: 'art', itemIdx: 1 },
+            { type: 'art', icon: 'sign', yaw: 58, pitch: 2, label: '大地色木造指標牌', tab: 'art', itemIdx: 2 },
+            { type: 'nav', yaw: -62, pitch: -2, label: '03 近觀｜生態池', target: 2 },
+            { type: 'nav', yaw: 4, pitch: 2, label: '07 登高｜高架涼亭', target: 6 }
           ]
         },
         {
@@ -1748,12 +1875,13 @@
             { term: 'Balance', sub: '藝術原則｜平衡', targetName: '中央水道 × 左右木橋與樹林', yaw: -6, pitch: -6, fov: 68, sound: 'water', copy: '中央水道向遠方延伸，左右兩側由木棧橋弧線與濃密樹林包夾，前後景形成空間上的平衡，不會顯得單調也看起來不偏重。' }
           ],
           hotspots: [
-            { type: 'ecology', yaw: -6, pitch: -16, label: '生｜生態池水生植栽與浮框', tab: 'ecology', itemIdx: 0, sound: 'water' },
-            { type: 'ecology', yaw: -52, pitch: 14, label: '生｜岸邊喬木遮蔭降溫', tab: 'ecology', itemIdx: 2, sound: 'birds' },
-            { type: 'art', yaw: -44, pitch: -18, label: '藝｜弧形木棧橋木質質感', tab: 'art', itemIdx: 1, sound: 'water' },
-            { type: 'art', yaw: 10, pitch: -8, label: '藝｜中央延伸水道平衡構圖', tab: 'art', itemIdx: 3, sound: 'water' },
-            { type: 'nav', yaw: -88, pitch: -3, label: '04 漫行｜前往環池步道', target: 3 },
-            { type: 'nav', yaw: 34, pitch: -3, label: '返回 02｜林蔭指標步道', target: 1 }
+            { type: 'ecology', icon: 'leaf', yaw: -6, pitch: -16, label: '生態池水生植栽與浮框', tab: 'ecology', itemIdx: 0 },
+            { type: 'ecology', icon: 'tree', yaw: -52, pitch: 14, label: '岸邊喬木遮蔭降溫', tab: 'ecology', itemIdx: 2 },
+            { type: 'art', icon: 'bridge', yaw: -44, pitch: -18, label: '弧形木棧橋木質質感', tab: 'art', itemIdx: 1 },
+            { type: 'art', icon: 'water', yaw: 10, pitch: -8, label: '中央延伸水道平衡構圖', tab: 'art', itemIdx: 3 },
+            { type: 'art', icon: 'eye', yaw: -24, pitch: -8, label: '深褐木構與綠植色彩', tab: 'art', itemIdx: 0 },
+            { type: 'nav', yaw: -88, pitch: -3, label: '04 漫行｜環池步道', target: 3 },
+            { type: 'nav', yaw: 34, pitch: -3, label: '返回 02｜林蔭步道', target: 1 }
           ]
         },
         {
@@ -1783,11 +1911,12 @@
             { term: 'Value', sub: '明暗對比', targetName: '偏暗前景樹蔭 × 明亮遠方湖面', yaw: 0, pitch: 2, fov: 56, sound: 'water', copy: '畫面上方樹冠與前景樹幹光線偏暗，而遠方湖面與天空較為明亮，形成視覺上鮮明的對比；這種明度變化凸顯樹木輪廓，剛好引導視線由暗暗的樹蔭移向明亮的湖面。' }
           ],
           hotspots: [
-            { type: 'ecology', yaw: -36, pitch: -4, label: '生｜老樹樹根固土護岸', tab: 'ecology', itemIdx: 0, sound: 'breeze' },
-            { type: 'ecology', yaw: 24, pitch: -12, label: '生｜岸邊植被過濾逕流', tab: 'ecology', itemIdx: 2, sound: 'breeze' },
-            { type: 'art', yaw: 2, pitch: -22, label: '藝｜分岔石板視線引導線', tab: 'art', itemIdx: 0, sound: 'breeze' },
-            { type: 'art', yaw: 22, pitch: 20, label: '藝｜樹冠曲線與明暗對比', tab: 'art', itemIdx: 2, sound: 'birds' },
-            { type: 'nav', yaw: -2, pitch: -2, label: '05 親水｜步入親水平台', target: 4 },
+            { type: 'ecology', icon: 'tree', yaw: -36, pitch: -4, label: '老樹樹根固土護岸', tab: 'ecology', itemIdx: 0 },
+            { type: 'ecology', icon: 'leaf', yaw: 24, pitch: -12, label: '岸邊植被過濾逕流', tab: 'ecology', itemIdx: 2 },
+            { type: 'art', icon: 'path', yaw: 2, pitch: -22, label: '分岔石板視線引導線', tab: 'art', itemIdx: 0 },
+            { type: 'art', icon: 'eye', yaw: 22, pitch: 20, label: '樹冠曲線與明暗對比', tab: 'art', itemIdx: 2 },
+            { type: 'ecology', icon: 'bird', yaw: -22, pitch: 12, label: '林蔭生物棲地走廊', tab: 'ecology', itemIdx: 3 },
+            { type: 'nav', yaw: -2, pitch: -2, label: '05 親水｜親水平台', target: 4 },
             { type: 'nav', yaw: -58, pitch: -2, label: '返回 03｜生態池', target: 2 }
           ]
         },
@@ -1816,11 +1945,12 @@
             { term: 'Color', sub: '水天一色與暖木', targetName: '淡藍天空、灰綠湖面與暖褐木棧板', yaw: 24, pitch: -4, fov: 66, sound: 'water', copy: '天空的淡藍，冬日的暖光色與湖面的灰綠，由前景深褐溫潤的木棧板平衡視覺溫度，達到令人沉穩舒心的配色比例。' }
           ],
           hotspots: [
-            { type: 'ecology', yaw: 12, pitch: -22, label: '生｜架空親水木棧平台', tab: 'ecology', itemIdx: 0, sound: 'water' },
-            { type: 'ecology', yaw: -14, pitch: -16, label: '生｜通透細網格安全護欄', tab: 'ecology', itemIdx: 1, sound: 'breeze' },
-            { type: 'art', yaw: -16, pitch: 20, label: '藝｜垂掛樹葉天然框景', tab: 'art', itemIdx: 1, sound: 'breeze' },
-            { type: 'art', yaw: 18, pitch: -2, label: '藝｜水天一色與湖岸水平線', tab: 'art', itemIdx: 2, sound: 'water' },
-            { type: 'nav', yaw: 58, pitch: -3, label: '06 遠望｜前往濕地平台・野鳥之島', target: 5 },
+            { type: 'ecology', icon: 'bridge', yaw: 12, pitch: -22, label: '架空親水木棧平台', tab: 'ecology', itemIdx: 0 },
+            { type: 'ecology', icon: 'path', yaw: -14, pitch: -16, label: '通透細網格安全護欄', tab: 'ecology', itemIdx: 1 },
+            { type: 'art', icon: 'tree', yaw: -16, pitch: 20, label: '垂掛樹葉天然框景', tab: 'art', itemIdx: 1 },
+            { type: 'art', icon: 'water', yaw: 18, pitch: -2, label: '水天一色與湖岸水平線', tab: 'art', itemIdx: 2 },
+            { type: 'art', icon: 'eye', yaw: -2, pitch: -10, label: '弧形木棧空間包覆感', tab: 'art', itemIdx: 0 },
+            { type: 'nav', yaw: 58, pitch: -3, label: '06 遠望｜野鳥之島', target: 5 },
             { type: 'nav', yaw: -48, pitch: -3, label: '返回 04｜環池步道', target: 3 }
           ]
         },
@@ -1849,11 +1979,12 @@
             { term: 'Value', sub: '逆光剪影', targetName: '逆光高光水面與水邊枯枝剪影', yaw: -42, pitch: -2, fov: 58, sound: 'water', copy: '午後的陽光灑落至湖面形成高光反射，將前景深色木欄杆與水邊枯枝襯托為俐落剪影，提升了整體的畫面戲劇張力，溫暖又舒適。' }
           ],
           hotspots: [
-            { type: 'ecology', yaw: -2, pitch: -2, label: '生｜湖心野鳥之島棲地', tab: 'ecology', itemIdx: 0, sound: 'birds' },
-            { type: 'ecology', yaw: -42, pitch: -4, label: '生｜多孔性自然護岸與枯枝', tab: 'ecology', itemIdx: 1, sound: 'water' },
-            { type: 'art', yaw: -32, pitch: -16, label: '藝｜斜紋木欄杆幾何韻律', tab: 'art', itemIdx: 0, sound: 'breeze' },
-            { type: 'ecology', yaw: 46, pitch: -16, label: '生｜賞景平台與保育分區', tab: 'ecology', itemIdx: 2, sound: 'breeze' },
-            { type: 'nav', yaw: 64, pitch: -3, label: '07 登高｜登上高架涼亭制高點', target: 6 },
+            { type: 'ecology', icon: 'bird', yaw: -2, pitch: -2, label: '湖心野鳥之島棲地', tab: 'ecology', itemIdx: 0 },
+            { type: 'ecology', icon: 'tree', yaw: -42, pitch: -4, label: '多孔性自然護岸與枯枝', tab: 'ecology', itemIdx: 1 },
+            { type: 'art', icon: 'bridge', yaw: -32, pitch: -16, label: '斜紋木欄杆幾何韻律', tab: 'art', itemIdx: 0 },
+            { type: 'art', icon: 'eye', yaw: 14, pitch: 2, label: '三層古典山水景深', tab: 'art', itemIdx: 1 },
+            { type: 'ecology', icon: 'path', yaw: 46, pitch: -16, label: '賞景平台與保育分區', tab: 'ecology', itemIdx: 2 },
+            { type: 'nav', yaw: 64, pitch: -3, label: '07 登高｜高架涼亭', target: 6 },
             { type: 'nav', yaw: -66, pitch: -3, label: '返回 05｜親水平台', target: 4 }
           ]
         },
@@ -1882,13 +2013,14 @@
             { term: 'Balance', sub: '左右量體平衡', targetName: '左側水域 × 中央木棧 × 右側草皮', yaw: 58, pitch: -2, fov: 68, sound: 'birds', copy: '左側開闊水域與右側起伏的草皮被中央筆直延伸的木棧通道切分開來，視覺上呈現極具張力的非對稱平衡，令人感嘆。' }
           ],
           hotspots: [
-            { type: 'ecology', yaw: -18, pitch: -18, label: '生｜湖面人工生態浮島網格', tab: 'ecology', itemIdx: 1, sound: 'water' },
-            { type: 'ecology', yaw: 52, pitch: 4, label: '生｜無牆綠建築高架木亭', tab: 'ecology', itemIdx: 0, sound: 'breeze' },
-            { type: 'ecology', yaw: 94, pitch: -4, label: '生｜右側緩坡滯洪草地', tab: 'ecology', itemIdx: 2, sound: 'breeze' },
-            { type: 'art', yaw: 68, pitch: -12, label: '藝｜陶土紅褐扶手與木棧通道', tab: 'art', itemIdx: 1, sound: 'breeze' },
-            { type: 'nav', yaw: 106, pitch: -4, label: '重遊 01｜返回公園入口', target: 0 },
+            { type: 'ecology', icon: 'island', yaw: -18, pitch: -18, label: '湖面人工生態浮島網格', tab: 'ecology', itemIdx: 1 },
+            { type: 'ecology', icon: 'pavilion', yaw: 52, pitch: 4, label: '無牆綠建築高架木亭', tab: 'ecology', itemIdx: 0 },
+            { type: 'ecology', icon: 'hill', yaw: 94, pitch: -4, label: '右側緩坡滯洪草地', tab: 'ecology', itemIdx: 2 },
+            { type: 'art', icon: 'bridge', yaw: 68, pitch: -12, label: '陶土紅褐扶手與木棧通道', tab: 'art', itemIdx: 1 },
+            { type: 'art', icon: 'eye', yaw: 24, pitch: -8, label: '高架鳥瞰立體空間層次', tab: 'art', itemIdx: 0 },
+            { type: 'nav', yaw: 106, pitch: -4, label: '重遊 01｜公園入口', target: 0 },
             { type: 'nav', yaw: 56, pitch: -4, label: '返回 06｜濕地平台', target: 5 },
-            { type: 'closing', yaw: 34, pitch: -10, label: '導覽終點｜進入結尾與分工' }
+            { type: 'closing', yaw: 34, pitch: -10, label: '導覽終點｜進入結尾' }
           ]
         }
       ];
@@ -2185,10 +2317,26 @@
       })();
 
       /* =======================================================================
-         3. SMOOTH CINEMATIC TRANSITIONS, HOTSPOTS & PUSH DRAWER
+         3. SUBJECT-MATCHED ICON HOTSPOTS & FOCUSED SINGLE-ITEM DRAWER
          ======================================================================= */
+      const HOTSPOT_ICONS = {
+        tree: '<path d="M12 20v-7"/><path d="M12 4a5 5 0 0 0-4.5 7.2A4 4 0 0 0 9 18h6a4 4 0 0 0 1.5-6.8A5 5 0 0 0 12 4z"/>',
+        leaf: '<path d="M5 19c2-7 8-12 14-14-1 7-6 13-14 14z"/><path d="M5 19l6-6"/>',
+        circle: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/>',
+        path: '<path d="M6 20l4-16"/><path d="M18 20l-4-16"/><path d="M9.5 16h5"/><path d="M10.5 11h3"/>',
+        sign: '<path d="M12 20V4"/><path d="M5 7h11l2.5 2.5L16 12H5z"/>',
+        bridge: '<path d="M3 16h18"/><path d="M4 16c2.5-4 5.5-6 8-6s5.5 2 8 6"/><path d="M8 12v4"/><path d="M12 10v6"/><path d="M16 12v4"/>',
+        water: '<path d="M3 10c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+        eye: '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/>',
+        bird: '<path d="M4 14c3-5 7-7 11-5l4-1-2 3c0 4-4 7-9 7-2 0-3-1-4-4z"/><path d="M14 9.5h.01"/>',
+        island: '<path d="M3 16c3-1.5 6-1.5 9 0s6 1.5 9 0"/><path d="M7 15c1-3 3-4.5 5-4.5s4 1.5 5 4.5"/><path d="M12 10.5V7"/><path d="M10 8.5L12 7l2 1.5"/>',
+        pavilion: '<path d="M3 11l9-6 9 6"/><path d="M6 11v8"/><path d="M18 11v8"/><path d="M4 19h16"/><path d="M6 15h12"/>',
+        hill: '<path d="M3 18c3-7 7-10 10-7s5 4 8 7H3z"/>'
+      };
+
       let hotspotEls = [];
       let focusedItem = { tab: null, idx: -1 };
+      let drawerSingleMode = false;
 
       function highlightMatchingHotspot(tab, idx) {
         hotspotEls.forEach(function (h) {
@@ -2197,7 +2345,7 @@
         });
       }
 
-      function focusItemOnStage(tab, idx, playAudio) {
+      function focusItemOnStage(tab, idx) {
         const scene = SCENES[state.sceneIdx];
         const list = tab === 'ecology' ? scene.ecology : scene.art;
         const item = list && list[idx];
@@ -2218,10 +2366,18 @@
         hotspotLayer.innerHTML = '';
         hotspotEls = scene.hotspots.map(function (hs) {
           const btn = document.createElement('button');
+          btn.type = 'button';
           btn.className = 'hotspot-marker';
           btn.dataset.type = hs.type;
-          const symbol = (hs.type === 'nav' || hs.type === 'closing') ? '→' : '●';
-          btn.innerHTML = `<span class="hs-reticle">${symbol}</span><span class="hs-label">${hs.label}</span>`;
+          btn.setAttribute('aria-label', hs.label);
+
+          if (hs.type === 'nav' || hs.type === 'closing') {
+            btn.innerHTML = `<span class="hs-reticle">→</span><span class="hs-label">${hs.label}</span>`;
+          } else {
+            const svgPath = HOTSPOT_ICONS[hs.icon] || HOTSPOT_ICONS.eye;
+            btn.innerHTML = `<svg class="hs-icon" viewBox="0 0 24 24" aria-hidden="true">${svgPath}</svg><span class="hs-tooltip">${hs.label}</span>`;
+          }
+
           btn.addEventListener('click', function (e) {
             e.stopPropagation();
             if (hs.type === 'nav') {
@@ -2229,8 +2385,10 @@
             } else if (hs.type === 'closing') {
               transitionToClosing(hs.yaw, hs.pitch);
             } else {
+              drawerSingleMode = true;
+              focusedItem = { tab: hs.tab, idx: hs.itemIdx };
               openDrawer(hs.tab, hs.itemIdx);
-              focusItemOnStage(hs.tab, hs.itemIdx, true);
+              focusItemOnStage(hs.tab, hs.itemIdx);
             }
           });
           hotspotLayer.appendChild(btn);
@@ -2243,11 +2401,89 @@
         document.getElementById('drawer-kicker').textContent = `STATION ${scene.num} / 07 · ${scene.phase}`;
         document.getElementById('drawer-title').textContent = scene.name;
 
+        const tabsEl = document.querySelector('.drawer-tabs');
+        const body = document.getElementById('drawer-body');
+
+        // Focused Single-Icon Mode: show ONLY the clicked icon's narrative + large zoomable photo!
+        if (drawerSingleMode && focusedItem.tab && focusedItem.idx >= 0) {
+          tabsEl.classList.add('hidden');
+          const isEco = focusedItem.tab === 'ecology';
+          const list = isEco ? scene.ecology : scene.art;
+          const item = list && list[focusedItem.idx];
+          if (item) {
+            const autoKey = `s${state.sceneIdx + 1}_${isEco ? 'eco' : 'art'}_${focusedItem.idx}`;
+            const thumbSrc = window.ITEM_THUMBS && window.ITEM_THUMBS[autoKey];
+            const catText = isEco ? '01｜生態工程分析' : '02｜藝術構成分析 · LECTURE 7';
+            const titleText = isEco ? item.title : `${item.term}｜${item.sub}`;
+            const bodyText = isEco ? item.desc : item.copy;
+            const caption = `${scene.num} ${scene.name}｜${item.targetName}`;
+
+            // Collect clickable info hotspots in this scene for Prev/Next stepping
+            const infoPins = scene.hotspots.filter(function (h) { return h.type === 'ecology' || h.type === 'art'; });
+            const curPinPos = infoPins.findIndex(function (h) { return h.tab === focusedItem.tab && h.itemIdx === focusedItem.idx; });
+
+            body.innerHTML = `
+              <div class="single-detail">
+                <div class="single-cat">${catText}</div>
+                <h3 class="single-title">${titleText}</h3>
+                ${thumbSrc ? `
+                  <div class="single-hero-wrap">
+                    <img class="single-hero-img" id="single-hero-img" src="${thumbSrc}" alt="${item.targetName}" title="點擊圖片自由放大縮放" />
+                    <div class="single-hero-hint">
+                      <span>指向位置｜${item.targetName}</span>
+                      <span style="color:var(--accent);">點圖片自由縮放 ↗</span>
+                    </div>
+                  </div>
+                ` : ''}
+                <p class="single-desc">${bodyText}</p>
+                <div class="single-nav-row">
+                  <div style="display:flex; gap:8px;">
+                    ${infoPins.length > 1 ? `<button type="button" class="item-focus-btn" id="btn-single-prev">← 上一標記</button><button type="button" class="item-focus-btn" id="btn-single-next">下一標記 →</button>` : ''}
+                  </div>
+                  <button type="button" class="item-focus-btn" id="btn-show-all-items">查看本站全部</button>
+                </div>
+              </div>
+            `;
+
+            const heroImg = document.getElementById('single-hero-img');
+            if (heroImg) {
+              heroImg.addEventListener('click', function () {
+                ImgLightbox.open(heroImg.src, caption);
+              });
+            }
+            const prevBtn = document.getElementById('btn-single-prev');
+            const nextBtn = document.getElementById('btn-single-next');
+            if (prevBtn && nextBtn && infoPins.length > 1) {
+              const base = curPinPos >= 0 ? curPinPos : 0;
+              prevBtn.addEventListener('click', function () {
+                const p = infoPins[(base - 1 + infoPins.length) % infoPins.length];
+                focusedItem = { tab: p.tab, idx: p.itemIdx };
+                state.drawerTab = p.tab;
+                renderDrawerContent();
+                focusItemOnStage(p.tab, p.itemIdx);
+              });
+              nextBtn.addEventListener('click', function () {
+                const p = infoPins[(base + 1) % infoPins.length];
+                focusedItem = { tab: p.tab, idx: p.itemIdx };
+                state.drawerTab = p.tab;
+                renderDrawerContent();
+                focusItemOnStage(p.tab, p.itemIdx);
+              });
+            }
+            document.getElementById('btn-show-all-items').addEventListener('click', function () {
+              drawerSingleMode = false;
+              renderDrawerContent(focusedItem.idx);
+            });
+            body.scrollTop = 0;
+            return;
+          }
+        }
+
+        // Full Station Overview Mode (when opened via topbar button or "查看本站全部")
+        tabsEl.classList.remove('hidden');
         document.querySelectorAll('.drawer-tab').forEach(function (t) {
           t.classList.toggle('active', t.dataset.tab === state.drawerTab);
         });
-
-        const body = document.getElementById('drawer-body');
 
         if (state.drawerTab === 'ecology') {
           let html = `<p class="eco-intro">${scene.ecoIntro}</p>`;
@@ -2312,13 +2548,13 @@
 
         body.querySelectorAll('.eco-item, .art-entry').forEach(function (row) {
           row.addEventListener('click', function () {
-            focusItemOnStage(row.dataset.tab, Number(row.dataset.idx), false);
+            focusItemOnStage(row.dataset.tab, Number(row.dataset.idx));
           });
         });
         body.querySelectorAll('[data-action="focus"]').forEach(function (btn) {
           btn.addEventListener('click', function (e) {
             e.stopPropagation();
-            focusItemOnStage(btn.dataset.tab, Number(btn.dataset.idx), false);
+            focusItemOnStage(btn.dataset.tab, Number(btn.dataset.idx));
           });
         });
 
@@ -2790,7 +3026,10 @@
 
         document.getElementById('btn-toggle-drawer').addEventListener('click', function () {
           if (state.drawerOpen) closeDrawer();
-          else openDrawer(state.drawerTab);
+          else {
+            drawerSingleMode = false;
+            openDrawer(state.drawerTab);
+          }
         });
         document.getElementById('btn-toggle-sfx').addEventListener('click', function () {
           NatureEnvSFX.toggle(SCENES[state.sceneIdx].envSound);
