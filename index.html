@@ -209,6 +209,37 @@
       border-color: var(--accent);
     }
 
+    /* Editorial Background Preload Progress Bar (Zero-Wait Presentation Ready) */
+    .preload-status {
+      margin-top: 20px;
+      max-width: 420px;
+    }
+    .preload-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+    .preload-meta .is-ready {
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .preload-track {
+      width: 100%;
+      height: 3px;
+      background: var(--rule);
+      overflow: hidden;
+    }
+    .preload-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.35s var(--ease-editorial);
+    }
+
     .cover-colophon {
       border-top: 1px solid var(--rule);
       padding-top: 20px;
@@ -1465,6 +1496,13 @@
             <button class="btn-primary-editorial" id="btn-start-tour">開始循序導覽 →</button>
             <button class="btn-text-editorial" id="btn-to-overview">閱讀場域總覽</button>
           </div>
+          <div class="preload-status" aria-live="polite">
+            <div class="preload-meta">
+              <span class="preload-text">4K 實景背景預載中 0 / 7</span>
+              <span class="preload-pct">0%</span>
+            </div>
+            <div class="preload-track"><div class="preload-fill"></div></div>
+          </div>
         </div>
 
         <footer class="cover-colophon">
@@ -1529,6 +1567,13 @@
           <div class="intro-actions">
             <button class="btn-primary-editorial" id="btn-begin-360">導覽開始 →</button>
             <button class="btn-text-editorial" data-nav="overview">查看完整場域總覽</button>
+          </div>
+          <div class="preload-status" aria-live="polite">
+            <div class="preload-meta">
+              <span class="preload-text">4K 實景背景預載中 0 / 7</span>
+              <span class="preload-pct">0%</span>
+            </div>
+            <div class="preload-track"><div class="preload-fill"></div></div>
           </div>
         </div>
       </div>
@@ -1641,7 +1686,6 @@
       </div>
       <div class="tour-controls">
         <button class="tour-ctrl-btn" id="btn-toggle-drawer">生態與藝術解析</button>
-        <button class="tour-ctrl-btn" id="btn-toggle-sfx">環境音：關</button>
         <button class="tour-ctrl-btn" id="btn-reset-view">重設視角</button>
         <button class="tour-ctrl-btn" data-nav="cover">封面</button>
         <button class="tour-ctrl-btn" data-nav="overview">場域總覽</button>
@@ -2126,34 +2170,95 @@
         };
       }
 
+      const preloadedImgs = {};
+
+      function uploadImageToTexture(imgKey, img) {
+        if (state.textures[imgKey]) return state.textures[imgKey];
+        let source = img;
+        const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+        if (img.width > maxTex || img.height > maxTex) {
+          const scale = Math.min(maxTex / img.width, maxTex / img.height);
+          const tmp = document.createElement('canvas');
+          tmp.width = Math.floor(img.width * scale);
+          tmp.height = Math.floor(img.height * scale);
+          tmp.getContext('2d').drawImage(img, 0, 0, tmp.width, tmp.height);
+          source = tmp;
+        }
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+        state.textures[imgKey] = tex;
+        return tex;
+      }
+
       function loadTexture(imgKey, callback) {
         if (state.textures[imgKey]) {
           callback(state.textures[imgKey]);
           return;
         }
+        if (preloadedImgs[imgKey] && preloadedImgs[imgKey].complete && preloadedImgs[imgKey].naturalWidth > 0) {
+          callback(uploadImageToTexture(imgKey, preloadedImgs[imgKey]));
+          return;
+        }
         const img = new Image();
         img.onload = function () {
-          let source = img;
-          const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
-          if (img.width > maxTex || img.height > maxTex) {
-            const scale = Math.min(maxTex / img.width, maxTex / img.height);
-            const tmp = document.createElement('canvas');
-            tmp.width = Math.floor(img.width * scale);
-            tmp.height = Math.floor(img.height * scale);
-            tmp.getContext('2d').drawImage(img, 0, 0, tmp.width, tmp.height);
-            source = tmp;
-          }
-          const tex = gl.createTexture();
-          gl.bindTexture(gl.TEXTURE_2D, tex);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-          state.textures[imgKey] = tex;
-          callback(tex);
+          preloadedImgs[imgKey] = img;
+          callback(uploadImageToTexture(imgKey, img));
         };
+        img.onerror = function () { callback(state.activeTex); };
         img.src = window.PANO_IMAGES[imgKey];
+      }
+
+      function startBackgroundPreload() {
+        const keys = SCENES.map(function (s) { return s.imgKey; });
+        const total = keys.length;
+        let loaded = 0;
+
+        function updateUI() {
+          const pct = Math.round((loaded / total) * 100);
+          document.querySelectorAll('.preload-fill').forEach(function (el) { el.style.width = pct + '%'; });
+          document.querySelectorAll('.preload-pct').forEach(function (el) { el.textContent = pct + '%'; });
+          document.querySelectorAll('.preload-text').forEach(function (el) {
+            if (loaded >= total) {
+              el.textContent = '✓ 全七站 4K 實景已預載完成 · 切換零等待';
+              el.classList.add('is-ready');
+            } else {
+              el.textContent = `4K 實景背景預載中 ${loaded} / ${total}（完成後七站秒切）`;
+            }
+          });
+        }
+
+        function loadNext(i) {
+          if (i >= total) return;
+          const key = keys[i];
+          if (preloadedImgs[key]) {
+            loaded++;
+            updateUI();
+            loadNext(i + 1);
+            return;
+          }
+          const img = new Image();
+          img.onload = function () {
+            preloadedImgs[key] = img;
+            if (gl) uploadImageToTexture(key, img);
+            loaded++;
+            updateUI();
+            loadNext(i + 1);
+          };
+          img.onerror = function () {
+            loaded++;
+            updateUI();
+            loadNext(i + 1);
+          };
+          img.src = window.PANO_IMAGES[key];
+        }
+
+        updateUI();
+        loadNext(0);
       }
 
       function resizeCanvas() {
@@ -2176,179 +2281,6 @@
       if (typeof ResizeObserver !== 'undefined') {
         new ResizeObserver(resizeCanvas).observe(stageEl);
       }
-
-      /* =======================================================================
-         2.5. NATURAL ENVIRONMENTAL SOUNDSCAPE (Fixed Audible Foley + LFO Breeze)
-         ======================================================================= */
-      const NatureEnvSFX = (function () {
-        let ctx = null;
-        let master = null;
-        let ambientGain = null;
-        let filterNode = null;
-        let active = false;
-        let birdTimer = null;
-        let waterTimer = null;
-        let currentMode = 'breeze';
-
-        function ensureCtx() {
-          if (ctx) return true;
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return false;
-          ctx = new AC();
-          master = ctx.createGain();
-          master.gain.setValueAtTime(1.0, ctx.currentTime);
-          master.connect(ctx.destination);
-
-          // Rich pink-filtered natural breeze / water noise bed
-          const len = ctx.sampleRate * 4;
-          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-          const ch = buf.getChannelData(0);
-          let b0 = 0, b1 = 0, b2 = 0;
-          for (let i = 0; i < len; i++) {
-            const w = Math.random() * 2 - 1;
-            b0 = 0.996 * b0 + w * 0.055;
-            b1 = 0.984 * b1 + w * 0.06;
-            b2 = 0.945 * b2 + w * 0.085;
-            ch[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2) * 0.72));
-          }
-          const src = ctx.createBufferSource();
-          src.buffer = buf;
-          src.loop = true;
-
-          filterNode = ctx.createBiquadFilter();
-          filterNode.type = 'bandpass';
-          filterNode.frequency.setValueAtTime(480, ctx.currentTime);
-          filterNode.Q.setValueAtTime(0.55, ctx.currentTime);
-
-          // Gentle LFO breathing on filter frequency so breeze/water feels alive
-          const lfo = ctx.createOscillator();
-          const lfoGain = ctx.createGain();
-          lfo.frequency.setValueAtTime(0.16, ctx.currentTime);
-          lfoGain.gain.setValueAtTime(140, ctx.currentTime);
-          lfo.connect(lfoGain);
-          lfoGain.connect(filterNode.frequency);
-          lfo.start();
-
-          ambientGain = ctx.createGain();
-          ambientGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-
-          src.connect(filterNode);
-          filterNode.connect(ambientGain);
-          ambientGain.connect(master);
-          src.start();
-          return true;
-        }
-
-        function triggerBirdChirp() {
-          if (!ctx) return;
-          const now = ctx.currentTime;
-          const base = 2400 + Math.random() * 950;
-          [0, 0.16].forEach(function (offset) {
-            const osc = ctx.createOscillator();
-            const g = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(base, now + offset);
-            osc.frequency.exponentialRampToValueAtTime(base * 1.28, now + offset + 0.06);
-            osc.frequency.exponentialRampToValueAtTime(base * 0.9, now + offset + 0.12);
-            g.gain.setValueAtTime(0.0001, now + offset);
-            g.gain.linearRampToValueAtTime(0.075, now + offset + 0.02);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.13);
-            osc.connect(g);
-            g.connect(master);
-            osc.start(now + offset);
-            osc.stop(now + offset + 0.14);
-          });
-        }
-
-        function triggerWaterDrop() {
-          if (!ctx) return;
-          const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const g = ctx.createGain();
-          const f0 = 420 + Math.random() * 220;
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f0, now);
-          osc.frequency.exponentialRampToValueAtTime(f0 * 1.8, now + 0.09);
-          g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(0.055, now + 0.015);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
-          osc.connect(g);
-          g.connect(master);
-          osc.start(now);
-          osc.stop(now + 0.16);
-        }
-
-        function scheduleNature() {
-          clearTimeout(birdTimer);
-          clearTimeout(waterTimer);
-          if (!active) return;
-          if (currentMode === 'birds' || currentMode === 'breeze') {
-            const gap = currentMode === 'birds' ? 2400 : 4800;
-            birdTimer = setTimeout(function () {
-              if (active) { triggerBirdChirp(); scheduleNature(); }
-            }, gap + Math.random() * 2600);
-          }
-          if (currentMode === 'water') {
-            waterTimer = setTimeout(function () {
-              if (active) { triggerWaterDrop(); scheduleNature(); }
-            }, 1800 + Math.random() * 2400);
-          }
-        }
-
-        function applyMode(mode) {
-          currentMode = mode || 'breeze';
-          clearTimeout(birdTimer);
-          clearTimeout(waterTimer);
-          if (!active || !ctx) return;
-          const now = ctx.currentTime;
-          const freq = currentMode === 'water' ? 760 : (currentMode === 'birds' ? 500 : 420);
-          const vol = currentMode === 'water' ? 0.42 : 0.34;
-          filterNode.frequency.cancelScheduledValues(now);
-          filterNode.frequency.setValueAtTime(filterNode.frequency.value, now);
-          filterNode.frequency.linearRampToValueAtTime(freq, now + 0.6);
-
-          ambientGain.gain.cancelScheduledValues(now);
-          ambientGain.gain.setValueAtTime(Math.max(0.0001, ambientGain.gain.value), now);
-          ambientGain.gain.linearRampToValueAtTime(vol, now + 0.6);
-
-          if (currentMode === 'water') triggerWaterDrop();
-          else triggerBirdChirp();
-          scheduleNature();
-        }
-
-        function syncBtn() {
-          const btn = document.getElementById('btn-toggle-sfx');
-          if (!btn) return;
-          btn.textContent = active ? '環境音：開' : '環境音：關';
-          btn.classList.toggle('is-active', active);
-        }
-
-        return {
-          toggle: function (mode) {
-            if (!ensureCtx()) return;
-            const run = function () {
-              active = !active;
-              const now = ctx.currentTime;
-              if (active) {
-                applyMode(mode);
-              } else {
-                clearTimeout(birdTimer);
-                clearTimeout(waterTimer);
-                ambientGain.gain.cancelScheduledValues(now);
-                ambientGain.gain.setValueAtTime(Math.max(0.0001, ambientGain.gain.value), now);
-                ambientGain.gain.linearRampToValueAtTime(0.0001, now + 0.4);
-              }
-              syncBtn();
-            };
-            if (ctx.state === 'suspended') ctx.resume().then(run);
-            else run();
-          },
-          setSceneMode: function (mode) {
-            currentMode = mode || 'breeze';
-            if (active) applyMode(currentMode);
-          }
-        };
-      })();
 
       /* =======================================================================
          3. SUBJECT-MATCHED ICON HOTSPOTS & FOCUSED SINGLE-ITEM DRAWER
@@ -2627,7 +2559,6 @@
         if (!scene) return;
         state.sceneIdx = index;
         focusedItem = { tab: null, idx: -1 };
-        NatureEnvSFX.setSceneMode(scene.envSound);
 
         document.getElementById('hud-num').textContent = `${scene.num} / 07`;
         document.getElementById('hud-phase').textContent = scene.phase;
@@ -3071,9 +3002,6 @@
             openDrawer(state.drawerTab);
           }
         });
-        document.getElementById('btn-toggle-sfx').addEventListener('click', function () {
-          NatureEnvSFX.toggle(SCENES[state.sceneIdx].envSound);
-        });
         document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
         document.getElementById('btn-reset-view').addEventListener('click', function () {
           const s = SCENES[state.sceneIdx];
@@ -3092,6 +3020,7 @@
 
       initWebGL();
       initUI();
+      startBackgroundPreload();
       resizeCanvas();
       requestAnimationFrame(renderLoop);
     })();
