@@ -1498,7 +1498,7 @@
           </div>
           <div class="preload-status" aria-live="polite">
             <div class="preload-meta">
-              <span class="preload-text">4K 實景背景預載中 0 / 7</span>
+              <span class="preload-text">下載 0 / 7</span>
               <span class="preload-pct">0%</span>
             </div>
             <div class="preload-track"><div class="preload-fill"></div></div>
@@ -1570,7 +1570,7 @@
           </div>
           <div class="preload-status" aria-live="polite">
             <div class="preload-meta">
-              <span class="preload-text">4K 實景背景預載中 0 / 7</span>
+              <span class="preload-text">下載 0 / 7</span>
               <span class="preload-pct">0%</span>
             </div>
             <div class="preload-track"><div class="preload-fill"></div></div>
@@ -2223,12 +2223,8 @@
           document.querySelectorAll('.preload-fill').forEach(function (el) { el.style.width = pct + '%'; });
           document.querySelectorAll('.preload-pct').forEach(function (el) { el.textContent = pct + '%'; });
           document.querySelectorAll('.preload-text').forEach(function (el) {
-            if (loaded >= total) {
-              el.textContent = '✓ 全七站 4K 實景已預載完成 · 切換零等待';
-              el.classList.add('is-ready');
-            } else {
-              el.textContent = `4K 實景背景預載中 ${loaded} / ${total}（完成後七站秒切）`;
-            }
+            el.textContent = `下載 ${loaded} / ${total}`;
+            el.classList.toggle('is-ready', loaded >= total);
           });
         }
 
